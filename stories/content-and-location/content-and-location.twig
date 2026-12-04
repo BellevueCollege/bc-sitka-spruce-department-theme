@@ -2,8 +2,9 @@
     <div class="row">
         <div class="col">
             <h1 class="content-and-location-heading">{{ heading }}</h1>
-			{% if parent_division and site_type != 'div' %}
-				<p class="fw-bold">{{ __( "Located within:", "bc-sitka-spruce" ) }} <a class="link-accent" href="{{ parent_division.url }}">{{ parent_division.title }}</a></p>
+			{% set parent_division_url = parent_division.url|default('')|esc_url %}
+			{% if parent_division and site_type != 'div' and parent_division_url %}
+				<p class="fw-bold">{{ __( "Located within:", "bc-sitka-spruce" ) }} <a class="link-accent" href="{{ parent_division_url }}">{{ parent_division.title|esc_html }}</a></p>
 			{% endif %}
             <p class="content-and-location-summary lead">{{ summary }}</p>
             {{ content }}
