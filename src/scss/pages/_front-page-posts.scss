@@ -1,0 +1,18 @@
+.homepage-intro-posts {
+	padding-top: 1px; // prevent margins from combining with hero image
+	@include media-breakpoint-up('lg') {
+		background: linear-gradient(180deg, css_color('gray--xlight') 0, css_color('white') 100%);
+	}
+
+	.homepage-intro-card {
+		background-color: var( --accent-fountain-blue-extralight );
+	}
+
+	.post-list-page {
+		background-color: var( --white );
+		margin-top: var( --sitka-container-spacing );
+		padding-top: var( --sitka-container-spacing );
+		border-radius: var( --bs-border-radius );
+		border: 0px solid var( --white );
+	}
+}
