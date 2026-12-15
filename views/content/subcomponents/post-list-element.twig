@@ -1,6 +1,8 @@
+{% set postHeadingLevel = postHeadingLevel|default('h3') %}
+
 <div class="row post-list-element">
 	<div class="col-sm order-last order-sm-first">
-		<h3 class="card-title-small"><a href="{{ post.link|esc_url }}">{{ post.title|striptags|esc_html }}</a></h3>
+		<{{ postHeadingLevel }} class="card-title-small"><a href="{{ post.link|esc_url }}">{{ post.title|striptags|esc_html }}</a></{{ postHeadingLevel }}>
 		<p>
 			{% if post.meta('summary') %}
 				{{ post.meta('summary')|striptags|esc_html }}
