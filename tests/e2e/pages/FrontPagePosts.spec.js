@@ -1,5 +1,6 @@
 import { test, expect } from '../fixtures/test.js';
 import {
+	clickTabcordionControl,
 	expectFullPageScreenshot,
 	runAxeOnSelector,
 	visitIntegrationPage,
@@ -59,6 +60,24 @@ test.describe( 'Front page posts integration', () => {
 	test( 'shows category filter and pagination chrome', async ( { page } ) => {
 		await expect( page.locator( '#post-category-filter' ) ).toBeVisible();
 		await expect( page.locator( '#sitka-pagination-post-listing' ) ).toBeVisible();
+	} );
+
+	test( 'post filter accordion collapses below md @viewport', async ( { page }, testInfo ) => {
+		if ( testInfo.project.name === 'desktop' ) {
+			testInfo.skip( true, 'Desktop filter chrome is covered without accordion toggle.' );
+		}
+
+		// Tablet is 768px; with a scrollbar the layout width stays under Bootstrap md,
+		// so the accordion toggle remains visible on both tablet and mobile projects.
+		const toggle = page.locator( '#post-filter-sidebar .accordion-button' );
+		const dateFilter = page.locator( '#post-date-filter' );
+
+		await expect( toggle ).toBeVisible();
+		await expect( dateFilter ).toBeHidden();
+		await clickTabcordionControl( toggle );
+		await expect( toggle ).toHaveAttribute( 'aria-expanded', 'true' );
+		await expect( dateFilter ).toBeVisible();
+		await expect( page.locator( '#post-category-filter' ) ).toBeVisible();
 	} );
 
 	test( 'frontend aria snapshot @aria', async ( { page }, testInfo ) => {
