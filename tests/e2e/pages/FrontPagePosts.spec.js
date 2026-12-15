@@ -1,0 +1,86 @@
+import { test, expect } from '../fixtures/test.js';
+import { runAxeOnSelector, visitIntegrationPage } from '../helpers/page-integration.js';
+import { skipDuplicateBlockViewport } from '../helpers/viewports.js';
+import {
+	applyPostsAsFrontPage,
+	restoreStaticFrontPage,
+	seedChromeVariant,
+	seedPostsFeatureData,
+	seedSiteChromeData,
+} from '../helpers/wp-cli.js';
+
+let homeUrl;
+let introHeading;
+let introBody;
+let postsSeed;
+let samplePostTitle;
+
+test.describe( 'Front page posts integration', () => {
+	test.beforeAll( () => {
+		seedSiteChromeData();
+		seedChromeVariant( 'default' );
+		postsSeed = seedPostsFeatureData();
+		const frontPage = applyPostsAsFrontPage( true );
+		homeUrl = frontPage.homeUrl;
+		introHeading = frontPage.introHeading;
+		introBody = frontPage.introBody;
+		samplePostTitle = postsSeed.listPostTitles[ 0 ];
+	} );
+
+	// Leave show_on_front=page so Blog and static homepage specs stay valid.
+	test.afterAll( () => {
+		restoreStaticFrontPage();
+	} );
+
+	test.beforeEach( async ( { page } ) => {
+		await visitIntegrationPage( page, homeUrl );
+	} );
+
+	test( 'renders posts homepage shell instead of blog flexible page', async ( { page } ) => {
+		await expect( page.locator( '.homepage-intro-posts' ) ).toBeVisible();
+		await expect( page.locator( '.flexible-page' ) ).toHaveCount( 0 );
+	} );
+
+	test( 'shows ACF post homepage intro card', async ( { page } ) => {
+		const introCard = page.locator( '.homepage-intro-card' );
+		await expect( introCard ).toBeVisible();
+		await expect( introCard.getByRole( 'heading', { name: introHeading } ) ).toBeVisible();
+		await expect( introCard.getByText( introBody ) ).toBeVisible();
+	} );
+
+	test( 'lists seeded posts', async ( { page } ) => {
+		await expect( page.getByRole( 'link', { name: samplePostTitle } ).first() ).toBeVisible();
+	} );
+
+	test( 'shows category filter and pagination chrome', async ( { page } ) => {
+		await expect( page.locator( '#post-category-filter' ) ).toBeVisible();
+		await expect( page.locator( '#sitka-pagination-post-listing' ) ).toBeVisible();
+	} );
+
+	test( 'frontend aria snapshot @aria', async ( { page }, testInfo ) => {
+		skipDuplicateBlockViewport( testInfo );
+		await expect( page.locator( 'body' ) ).toMatchAriaSnapshot( {
+			name: 'front-page-posts-frontend.yml',
+		} );
+	} );
+
+	test( 'main content passes axe', async ( { page } ) => {
+		const results = await runAxeOnSelector( page, '.homepage-intro-posts' );
+		expect( results.violations ).toEqual( [] );
+	} );
+
+	test.describe( 'without intro', () => {
+		test.beforeAll( () => {
+			applyPostsAsFrontPage( false );
+		} );
+
+		test.afterAll( () => {
+			applyPostsAsFrontPage( true );
+		} );
+
+		test( 'hides intro card when intro fields are empty', async ( { page } ) => {
+			await expect( page.locator( '.homepage-intro-posts' ) ).toBeVisible();
+			await expect( page.locator( '.homepage-intro-card' ) ).toHaveCount( 0 );
+		} );
+	} );
+} );
