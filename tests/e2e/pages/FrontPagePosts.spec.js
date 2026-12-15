@@ -1,5 +1,9 @@
 import { test, expect } from '../fixtures/test.js';
-import { runAxeOnSelector, visitIntegrationPage } from '../helpers/page-integration.js';
+import {
+	expectFullPageScreenshot,
+	runAxeOnSelector,
+	visitIntegrationPage,
+} from '../helpers/page-integration.js';
 import { skipDuplicateBlockViewport } from '../helpers/viewports.js';
 import {
 	applyPostsAsFrontPage,
@@ -67,6 +71,10 @@ test.describe( 'Front page posts integration', () => {
 	test( 'main content passes axe', async ( { page } ) => {
 		const results = await runAxeOnSelector( page, '.homepage-intro-posts' );
 		expect( results.violations ).toEqual( [] );
+	} );
+
+	test( 'full page snapshot @visual', async ( { page } ) => {
+		await expectFullPageScreenshot( page, 'front-page-posts-full.png' );
 	} );
 
 	test.describe( 'without intro', () => {
