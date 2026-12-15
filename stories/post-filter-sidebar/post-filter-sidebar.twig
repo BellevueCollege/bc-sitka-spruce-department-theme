@@ -1,32 +1,44 @@
 <div class="filter-form-col mb-5">
-	<div class="filter-form-block rounded p-3">
-		<h2 class="card-title-small"><i class="fa-solid fa-bars-filter me-2 filter-icon" aria-hidden="true"></i> {{ __('Filter Posts', 'bc-sitka-spruce') }}</h2>
-		<form id="post-filter-by-date-form" class="mt-3 view__form">
-			<div class="view__wrap">
-				<label for="post-date-filter" class="view__label">{{ __('Date', 'bc-sitka-spruce') }}</label>
-				<select id="post-date-filter" class="view__select">
-					<option value="">{{ __( 'Select Month', 'bc-sitka-spruce' ) }}</option>
-					{{ date_filter_options }}
-				</select>
-				<div class="text-end">
-					<input type="submit" class="btn btn-primary btn-small mt-2" value="{{ __('Filter by Date', 'bc-sitka-spruce') }}">
-				</div>
+	<a class="visually-hidden-focusable" href="#after-post-filter-sidebar-landmark">{{ __('Skip post filters', 'bc-sitka-spruce') }}</a>
+	<div class="filter-form-block rounded accordion" id="post-filter-sidebar">
+		<div class="accordion-item">
+			<h2 class="accordion-header d-md-none">
+				<button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#post-filter-sidebar-collapse" aria-expanded="false" aria-controls="post-filter-sidebar-collapse">
+					<i class="fa-solid fa-bars-filter me-2 filter-icon" aria-hidden="true"></i>
+					{{ __('Filter Posts', 'bc-sitka-spruce') }}
+				</button>
+			</h2>
+			<div id="post-filter-sidebar-collapse" class="accordion-collapse collapse p-3 d-md-block" data-bs-parent="#post-filter-sidebar">
+				<h2 class="card-title-small d-none d-md-block"><i class="fa-solid fa-bars-filter me-2 filter-icon" aria-hidden="true"></i> {{ __('Filter Posts', 'bc-sitka-spruce') }}</h2>
+				<form id="post-filter-by-date-form" class="mt-3 view__form">
+					<div class="view__wrap">
+						<label for="post-date-filter" class="view__label">{{ __('Date', 'bc-sitka-spruce') }}</label>
+						<select id="post-date-filter" class="view__select">
+							<option value="">{{ __( 'Select Month', 'bc-sitka-spruce' ) }}</option>
+							{{ date_filter_options }}
+						</select>
+						<div class="text-end">
+							<input type="submit" class="btn btn-primary btn-small mt-2" value="{{ __('Filter by Date', 'bc-sitka-spruce') }}">
+						</div>
+					</div>
+				</form>
+				<form id="post-filter-by-category-form" class="mt-3 view__form">
+					<div class="view__wrap">
+						<label for="post-category-filter" class="view__label">{{ __('Category', 'bc-sitka-spruce') }}</label>
+						<select id="post-category-filter" class="view__select">
+							<option value="">{{ __( 'Select Category', 'bc-sitka-spruce' ) }}</option>
+							{{ category_filter_options }}
+						</select>
+						<div class="text-end">
+							<input type="submit" class="btn btn-primary mt-2 btn-small" value="{{ __('Filter by Category', 'bc-sitka-spruce') }}">
+						</div>
+					</div>
+				</form>
+				{% if post_home_url %}
+					<p><a href="{{ post_home_url }}" class="mt-3">{{ __('Clear all filters', 'bc-sitka-spruce') }}</a></p>
+				{% endif %}
 			</div>
-		</form>
-		<form id="post-filter-by-category-form" class="mt-3 view__form">
-			<div class="view__wrap">
-				<label for="post-category-filter" class="view__label">{{ __('Category', 'bc-sitka-spruce') }}</label>
-				<select id="post-category-filter" class="view__select">
-					<option value="">{{ __( 'Select Category', 'bc-sitka-spruce' ) }}</option>
-					{{ category_filter_options }}
-				</select>
-				<div class="text-end">
-					<input type="submit" class="btn btn-primary mt-2 btn-small" value="{{ __('Filter by Category', 'bc-sitka-spruce') }}">
-				</div>
-			</div>
-		</form>
-		{% if post_home_url %}
-			<p><a href="{{ post_home_url }}" class="mt-3">{{ __('Clear all filters', 'bc-sitka-spruce') }}</a></p>
-		{% endif %}
+		</div>
 	</div>
+	<div id="after-post-filter-sidebar-landmark" name="after-post-filter-sidebar-landmark" class="visually-hidden"></div>
 </div>
