@@ -1,4 +1,5 @@
 import { test, expect } from '../fixtures/test.js';
+import { settleLocatorForScreenshot } from '../helpers/editor.js';
 import {
 	clickTabcordionControl,
 	expectFullPageScreenshot,
@@ -94,6 +95,24 @@ test.describe( 'Front page posts integration', () => {
 
 	test( 'full page snapshot @visual', async ( { page } ) => {
 		await expectFullPageScreenshot( page, 'front-page-posts-full.png' );
+	} );
+
+	test( 'post filter accordion expanded snapshot @visual', async ( { page }, testInfo ) => {
+		if ( testInfo.project.name !== 'mobile' ) {
+			testInfo.skip( true, 'Expanded filter accordion baseline is mobile-only.' );
+		}
+
+		const sidebar = page.locator( '#post-filter-sidebar' );
+		const toggle = sidebar.locator( '.accordion-button' );
+
+		await clickTabcordionControl( toggle );
+		await expect( toggle ).toHaveAttribute( 'aria-expanded', 'true' );
+		await expect( page.locator( '#post-date-filter' ) ).toBeVisible();
+
+		await settleLocatorForScreenshot( sidebar );
+		await expect( sidebar ).toHaveScreenshot( 'front-page-posts-filter-expanded.png', {
+			maxDiffPixelRatio: 0.02,
+		} );
 	} );
 
 	test.describe( 'without intro', () => {
