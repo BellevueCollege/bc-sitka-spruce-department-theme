@@ -136,7 +136,7 @@ Canonical home for **section background / arch / divider** regressions is [`Sect
 | Site | URL | Role |
 |------|-----|------|
 | Main (blog 1) | `http://127.0.0.1:8889` | **Bellevue 2022** theme (release zip or local checkout via [`themes.json`](e2e/themes.json)) + Bellevue 2022 CPT plugins + [`seed-e2e-core-site.php`](../fixtures/seed-e2e-core-site.php) (organization, news, programs, pathways, etc.). ACF field groups load from Bellevue `acf-json/`. |
-| Department subsite | `http://127.0.0.1:8889/e2e-dept` | **Sitka** theme + Sitka readme plugins (breadcrumb, Mayflower, OHO Views, ACF, plus e2e-only TablePress and Trustees Agenda) + [`seed-e2e-integration.php`](../fixtures/seed-e2e-integration.php). |
+| Department subsite | `http://127.0.0.1:8889/e2e-dept` | **Sitka** theme + Sitka readme plugins (Mayflower, OHO Views, ACF, plus e2e-only TablePress and Trustees Agenda) + core `core/breadcrumbs` + [`seed-e2e-integration.php`](../fixtures/seed-e2e-integration.php). |
 
 Core CPT plugins (`bellevue-2022-organization`, `news`, `program`, `pathway`, `components`) are **activated on the main site only**. Sitka registers `program` itself and reads the other core types from the main site, so those plugins stay inactive on the department subsite.
 
