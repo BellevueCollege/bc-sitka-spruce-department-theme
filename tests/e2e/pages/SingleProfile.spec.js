@@ -1,5 +1,7 @@
 import { test, expect } from '../fixtures/test.js';
 import {
+	expectBreadcrumbScreenshot,
+	expectBreadcrumbTrail,
 	expectFullPageScreenshot,
 	runAxeOnSelector,
 	visitIntegrationPage,
@@ -13,6 +15,7 @@ import {
 
 let pageUrl;
 let profileNoPhotoUrl;
+let profileListingUrl;
 
 test.describe( 'Single profile integration', () => {
 	test.beforeAll( () => {
@@ -22,10 +25,22 @@ test.describe( 'Single profile integration', () => {
 		applyLocationAndHours( true );
 		pageUrl = seed.profileUrl;
 		profileNoPhotoUrl = seed.profileNoPhotoUrl;
+		profileListingUrl = seed.profileListingUrl;
 	} );
 
 	test.beforeEach( async ( { page } ) => {
 		await visitIntegrationPage( page, pageUrl );
+	} );
+
+	test( 'shows breadcrumb trail', async ( { page } ) => {
+		await expectBreadcrumbTrail( page, [
+			{ label: 'E2E Profile Listing', href: profileListingUrl },
+			{ label: 'Ada Lovelace' },
+		] );
+	} );
+
+	test( 'breadcrumb snapshot @visual', async ( { page } ) => {
+		await expectBreadcrumbScreenshot( page, 'breadcrumbs-single-profile.png' );
 	} );
 
 	test( 'renders bio, demographics, and listing sections', async ( { page } ) => {

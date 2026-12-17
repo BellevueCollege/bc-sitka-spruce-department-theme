@@ -1,5 +1,7 @@
 import { test, expect } from '../fixtures/test.js';
 import {
+	expectBreadcrumbScreenshot,
+	expectBreadcrumbTrail,
 	expectFullPageScreenshot,
 	runAxeOnSelector,
 	visitIntegrationPage,
@@ -20,6 +22,17 @@ test.describe( 'Full width page integration', () => {
 
 	test.beforeEach( async ( { page } ) => {
 		await visitIntegrationPage( page, pageUrl );
+	} );
+
+	test( 'shows breadcrumb trail', async ( { page } ) => {
+		await expectBreadcrumbTrail( page, [
+			{ label: 'E2E Breadcrumb Parent', href: /e2e-breadcrumb-parent\/?$/ },
+			{ label: 'E2E Full Width Page' },
+		] );
+	} );
+
+	test( 'breadcrumb snapshot @visual', async ( { page } ) => {
+		await expectBreadcrumbScreenshot( page, 'breadcrumbs-full-width-page.png' );
 	} );
 
 	test( 'uses the no-sidebar template without nav sidebar', async ( { page } ) => {

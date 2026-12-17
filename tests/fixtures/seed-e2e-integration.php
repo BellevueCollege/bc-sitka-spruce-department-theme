@@ -88,9 +88,18 @@ $program_beta_id = e2e_upsert_post(
 	)
 );
 
+$program_parent_id = e2e_upsert_post(
+	'E2E Degrees Parent',
+	'page',
+	array(
+		'post_content' => '<!-- wp:paragraph --><p>E2E degrees parent page.</p><!-- /wp:paragraph -->',
+	)
+);
+
 if ( function_exists( 'update_field' ) ) {
 	update_field( 'intro_text', 'E2E program page intro lead.', $program_alpha_id );
 	update_field( 'header_image', $hero_attachment_id, $program_alpha_id );
+	update_field( 'program_parent', $program_parent_id, 'option' );
 }
 
 $homepage_titles = array(
@@ -200,7 +209,10 @@ $application_content = e2e_wire_core_site_blocks_in_content( $application_conten
 $application_page_id = e2e_upsert_post(
 	'E2E Application Guide',
 	'page',
-	array( 'post_content' => $application_content )
+	array(
+		'post_parent'  => $flexible_parent_id,
+		'post_content' => $application_content,
+	)
 );
 update_post_meta( $application_page_id, '_wp_page_template', 'template--no-sidebar.php' );
 e2e_set_page_flexible_intro(
@@ -213,10 +225,28 @@ $application_guide_intro_matrix = e2e_seed_no_sidebar_intro_matrix_pages( $hero_
 
 $listing_page_id = $profile_pages['listingPageId'];
 
+$breadcrumb_parent_id = e2e_upsert_post(
+	'E2E Breadcrumb Parent',
+	'page',
+	array(
+		'post_content' => '<!-- wp:paragraph --><p>E2E breadcrumb parent page.</p><!-- /wp:paragraph -->',
+	)
+);
+
+wp_update_post(
+	array(
+		'ID'          => $listing_page_id,
+		'post_parent' => $breadcrumb_parent_id,
+	)
+);
+
 $full_width_page_id = e2e_upsert_post(
 	'E2E Full Width Page',
 	'page',
-	array( 'post_content' => e2e_full_width_page_block_markup() )
+	array(
+		'post_parent'  => $breadcrumb_parent_id,
+		'post_content' => e2e_full_width_page_block_markup(),
+	)
 );
 update_post_meta( $full_width_page_id, '_wp_page_template', 'template--no-sidebar.php' );
 e2e_set_page_flexible_intro(
@@ -229,6 +259,7 @@ $blog_page_id = e2e_upsert_post(
 	'E2E Blog Index',
 	'page',
 	array(
+		'post_parent'  => $breadcrumb_parent_id,
 		'post_content' => '<!-- wp:paragraph --><p>E2E blog landing.</p><!-- /wp:paragraph -->',
 	)
 );

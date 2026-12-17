@@ -1,6 +1,7 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import { expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { settleLocatorForScreenshot } from './editor.js';
 import { normalizeE2eUrlForPlaywright } from './e2e-navigation.js';
 
 const VISIT_INTEGRATION_MAX_ATTEMPTS = 6;
@@ -229,4 +230,104 @@ export async function expectHeadingOrder( page, texts ) {
 		}
 		previousY = y;
 	}
+}
+
+/**
+ * @typedef {{ label: string, href?: string | RegExp }} BreadcrumbExpectation
+ */
+
+/**
+ * Assert ordered breadcrumb items in the theme breadcrumb nav.
+ *
+ * Pass `href` for linked ancestors. Omit `href` for the current page item
+ * (plain text when `link_current` is false).
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {BreadcrumbExpectation[]} expectedItems
+ * @return {Promise<void>}
+ */
+export async function expectBreadcrumbTrail( page, expectedItems ) {
+	const nav = page.getByRole( 'navigation', { name: 'Breadcrumbs' } );
+	await expect( nav ).toBeVisible();
+
+	const items = nav.locator( 'ol > li' );
+	await expect( items ).toHaveCount( expectedItems.length );
+
+	for ( let index = 0; index < expectedItems.length; index++ ) {
+		const item = items.nth( index );
+		const expected = expectedItems[ index ];
+		const isLast = index === expectedItems.length - 1;
+
+		if ( isLast ) {
+			await expect( item ).toHaveAttribute( 'aria-current', 'page' );
+		}
+
+		if ( expected.href !== undefined ) {
+			const link = item.getByRole( 'link', { name: expected.label } );
+			await expect( link ).toBeVisible();
+			await expect( link ).toHaveAttribute( 'href', expected.href );
+			continue;
+		}
+
+		await expect( item ).toContainText( expected.label );
+		if ( isLast ) {
+			await expect( item.getByRole( 'link' ) ).toHaveCount( 0 );
+		}
+	}
+}
+
+/**
+ * Assert breadcrumbs are hidden (trail shorter than the theme minimum).
+ *
+ * @param {import('@playwright/test').Page} page
+ * @return {Promise<void>}
+ */
+export async function expectNoBreadcrumbTrail( page ) {
+	await expect(
+		page.getByRole( 'navigation', { name: 'Breadcrumbs' } )
+	).toHaveCount( 0 );
+}
+
+/**
+ * Assert a visible trail with the current page as the last item.
+ *
+ * Use when ancestor labels may differ between breadcrumb backends, but the
+ * current page and a minimum trail length must stay stable.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {{ currentLabel: string, minItems?: number, ancestorLabel?: string }} options
+ * @return {Promise<void>}
+ */
+export async function expectBreadcrumbTrailWithCurrent( page, options ) {
+	const { currentLabel, minItems = 2, ancestorLabel } = options;
+	const nav = page.getByRole( 'navigation', { name: 'Breadcrumbs' } );
+	await expect( nav ).toBeVisible();
+
+	const items = nav.locator( 'ol > li' );
+	expect( await items.count() ).toBeGreaterThanOrEqual( minItems );
+	await expect( items.last() ).toHaveAttribute( 'aria-current', 'page' );
+	await expect( items.last() ).toContainText( currentLabel );
+	await expect( items.last().getByRole( 'link' ) ).toHaveCount( 0 );
+
+	if ( ancestorLabel ) {
+		await expect(
+			nav.getByRole( 'link', { name: ancestorLabel } )
+		).toBeVisible();
+	}
+}
+
+/**
+ * Element screenshot of the breadcrumb nav for visual parity across templates.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string} snapshotName PNG filename under the spec `__snapshots__` dir.
+ * @return {Promise<void>}
+ */
+export async function expectBreadcrumbScreenshot( page, snapshotName ) {
+	const nav = page.getByRole( 'navigation', { name: 'Breadcrumbs' } );
+	await expect( nav ).toBeVisible();
+	await settleLocatorForScreenshot( nav );
+	await expect( nav ).toHaveScreenshot( snapshotName, {
+		maxDiffPixelRatio: 0.02,
+	} );
 }
