@@ -44,7 +44,7 @@
     - list:
       - listitem:
         - link "E2E Profile Listing":
-          - /url: http://127.0.0.1:8889/e2e-dept/e2e-profile-listing/
+          - /url: http://127.0.0.1:8889/e2e-dept/e2e-breadcrumb-parent/e2e-profile-listing/
       - listitem: Ada Lovelace
   - img "E2E profile fixture image"
   - heading "Ada Lovelace" [level=1]
