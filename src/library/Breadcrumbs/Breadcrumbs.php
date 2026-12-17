@@ -5,7 +5,7 @@ namespace BcSitkaSpruce\Library\Breadcrumbs;
 /**
  * An API for interacting with breadcrumbs.
  *
- * Depends on the 'breadcrumb-trail' plugin.
+ * Uses the core Breadcrumbs block (WordPress 7.0+) to build the trail.
  */
 class Breadcrumbs implements BreadcrumbsInterface {
 
@@ -17,30 +17,86 @@ class Breadcrumbs implements BreadcrumbsInterface {
     bool $show_home = false,
     bool $link_current = false
   ): array {
-    if (!class_exists('Breadcrumb_Trail')) {
+    if (!\WP_Block_Type_Registry::get_instance()->is_registered('core/breadcrumbs')) {
       return [];
     }
 
-    $breadcrumbs = (new \Breadcrumb_Trail(
-			array(
-			)
-		))->items;
-    if (!$show_home) {
-      array_shift($breadcrumbs);
-    }
+    // The block needs the post ID and type to build trails for single posts and pages.
+    $object  = get_queried_object();
+    $context = $object instanceof \WP_Post
+      ? ['postId' => $object->ID, 'postType' => $object->post_type]
+      : [];
 
-    $total = count($breadcrumbs);
+    // Capture the block's item array and ignore its HTML output.
+    $trail   = [];
+    $capture = static function (array $items) use (&$trail) {
+      $trail = $items;
+      return $items;
+    };
 
-    if ($total < $min) {
+    add_filter('block_core_breadcrumbs_items', $capture, PHP_INT_MAX);
+    (new \WP_Block(
+      ['blockName' => 'core/breadcrumbs', 'attrs' => ['showHomeItem' => $show_home]],
+      $context
+    ))->render();
+    remove_filter('block_core_breadcrumbs_items', $capture, PHP_INT_MAX);
+
+    // Core omits the page whose path matches a CPT rewrite slug; restore that parent.
+    $trail = $this->addSlugPage($trail, $show_home ? 1 : 0);
+
+    $items = array_map(static function (array $item): string {
+      $label = !empty($item['allow_html']) ? wp_kses_post($item['label']) : esc_html($item['label']);
+      return !empty($item['url'])
+        ? '<a href="' . esc_url($item['url']) . '">' . $label . '</a>'
+        : $label;
+    }, $trail);
+
+    if (count($items) < $min) {
       return [];
     }
 
     if ($link_current) {
-      $current =& $breadcrumbs[$total - 1];
-      $current = $this->linkCurrent($current);
+      $last = count($items) - 1;
+      $items[$last] = $this->linkCurrent($items[$last]);
     }
 
-    return $breadcrumbs;
+    return $items;
+  }
+
+  /**
+   * On custom post type singles, adds the page matching the post type's
+   * URL slug (and its parents).
+   *
+   * @param array<int, array{label: string, url?: string, allow_html?: bool}> $trail
+   *   Breadcrumb items from the core block.
+   * @param int $offset
+   *   Index at which to insert slug-page parents.
+   *
+   * @return array<int, array{label: string, url?: string, allow_html?: bool}>
+   */
+  protected function addSlugPage(array $trail, int $offset): array {
+    $object = get_queried_object();
+    if (!is_singular() || !$object instanceof \WP_Post) {
+      return $trail;
+    }
+
+    $post_type_object = get_post_type_object($object->post_type);
+    $slug             = $post_type_object->rewrite['slug'] ?? '';
+    $page             = $slug ? get_page_by_path($slug) : null;
+    if (!$page || $page->post_status !== 'publish') {
+      return $trail;
+    }
+
+    $urls    = array_column($trail, 'url');
+    $parents = [];
+    foreach (array_merge(array_reverse(get_post_ancestors($page)), [$page->ID]) as $id) {
+      if (!in_array(get_permalink($id), $urls, true)) {
+        $parents[] = ['label' => get_the_title($id), 'url' => get_permalink($id)];
+      }
+    }
+
+    array_splice($trail, $offset, 0, $parents);
+    return $trail;
   }
 
   /**
@@ -54,6 +110,9 @@ class Breadcrumbs implements BreadcrumbsInterface {
    */
   protected function linkCurrent(string $current): string {
     $queried_object = get_queried_object();
+    if ($queried_object === null) {
+      return $current;
+    }
 
     switch (get_class($queried_object)) {
       case 'WP_Post':
@@ -70,7 +129,11 @@ class Breadcrumbs implements BreadcrumbsInterface {
         break;
     }
 
-    return $url ? '<a href="'. $url . '">' . $current . '</a>' : $current;
+    if (is_wp_error($url) || !$url) {
+      return $current;
+    }
+
+    return '<a href="' . esc_url($url) . '">' . $current . '</a>';
   }
 
 }

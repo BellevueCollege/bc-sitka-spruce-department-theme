@@ -10,8 +10,8 @@ interface BreadcrumbsInterface {
   /**
    * Get breadcrumb items.
    *
-   * This is a wrapper around the breadcrumb-trail plugin, so that raw items can
-   * be returned, rather than the full markup the plugin wants to give.
+   * Builds a trail via the core Breadcrumbs block and returns markup fragments
+   * for each item (linked ancestors as anchors, current page as plain text).
    *
    * @param int $min
    *   The minimum number of items in the breadcrumb for the breadcrumb to
