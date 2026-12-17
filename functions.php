@@ -617,7 +617,7 @@ add_filter(
 		);
 
 		// Do not wrap non-root blocks, or blocks that are empty
-		if ( ! $block['sitka_is_at_root'] || empty( $block_content ) || ctype_space( $block_content ) ) {
+		if ( empty( $block['sitka_is_at_root'] ) || empty( $block_content ) || ctype_space( $block_content ) ) {
 			return $block_content;
 		}
 
