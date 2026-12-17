@@ -99,7 +99,7 @@ function isE2eIntegrationSeeded() {
 	const probe = runWpCliSync(
 		[
 			'eval',
-			`echo (int) ( get_page_by_path( 'e2e-profile-listing', OBJECT, 'page' )?->ID ?? 0 );`,
+			`echo (int) ( get_page_by_path( 'e2e-breadcrumb-parent/e2e-profile-listing', OBJECT, 'page' )?->ID ?? 0 );`,
 			`--url=${ subsiteUrl }`,
 		],
 		{ encoding: 'utf8' }

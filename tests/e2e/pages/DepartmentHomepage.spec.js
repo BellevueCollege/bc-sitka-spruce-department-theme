@@ -1,6 +1,7 @@
 import { test, expect } from '../fixtures/test.js';
 import {
 	expectFullPageScreenshot,
+	expectNoBreadcrumbTrail,
 	runAxeOnSelector,
 	visitIntegrationPage,
 } from '../helpers/page-integration.js';
@@ -26,6 +27,10 @@ test.describe( 'Department homepage integration', () => {
 
 	test.beforeEach( async ( { page } ) => {
 		await visitIntegrationPage( page, pageUrl );
+	} );
+
+	test( 'hides breadcrumb trail on the front page', async ( { page } ) => {
+		await expectNoBreadcrumbTrail( page );
 	} );
 
 	test( 'renders primary sections in pattern order', async ( { page } ) => {

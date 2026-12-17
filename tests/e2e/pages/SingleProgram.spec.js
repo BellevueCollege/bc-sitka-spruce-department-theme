@@ -1,5 +1,7 @@
 import { test, expect } from '../fixtures/test.js';
 import {
+	expectBreadcrumbScreenshot,
+	expectBreadcrumbTrail,
 	expectFullPageScreenshot,
 	runAxeOnSelector,
 	visitIntegrationPage,
@@ -18,6 +20,17 @@ test.describe( 'Single program integration', () => {
 
 	test.beforeEach( async ( { page } ) => {
 		await visitIntegrationPage( page, programUrl );
+	} );
+
+	test( 'shows breadcrumb trail', async ( { page } ) => {
+		await expectBreadcrumbTrail( page, [
+			{ label: 'E2E Degrees Parent', href: /e2e-degrees-parent\/?$/ },
+			{ label: 'E2E Program Alpha' },
+		] );
+	} );
+
+	test( 'breadcrumb snapshot @visual', async ( { page } ) => {
+		await expectBreadcrumbScreenshot( page, 'breadcrumbs-single-program.png' );
 	} );
 
 	test( 'renders program template without fatal errors', async ( { page } ) => {

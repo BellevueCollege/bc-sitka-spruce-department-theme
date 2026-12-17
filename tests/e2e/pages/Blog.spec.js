@@ -1,5 +1,7 @@
 import { test, expect } from '../fixtures/test.js';
 import {
+	expectBreadcrumbScreenshot,
+	expectBreadcrumbTrail,
 	expectFullPageScreenshot,
 	runAxeOnSelector,
 	visitIntegrationPage,
@@ -36,6 +38,19 @@ test.describe( 'Blog templates integration', () => {
 		blogIndexUrl = integration.blogIndexUrl;
 		introMatrix = integration.blogIntroMatrix;
 		samplePostTitle = postsSeed.listPostTitles[ 0 ];
+	} );
+
+	test( 'blog index shows breadcrumb trail', async ( { page } ) => {
+		await visitIntegrationPage( page, blogIndexUrl );
+		await expectBreadcrumbTrail( page, [
+			{ label: 'E2E Breadcrumb Parent', href: /e2e-breadcrumb-parent\/?$/ },
+			{ label: 'E2E Blog Index' },
+		] );
+	} );
+
+	test( 'blog index breadcrumb snapshot @visual', async ( { page } ) => {
+		await visitIntegrationPage( page, blogIndexUrl );
+		await expectBreadcrumbScreenshot( page, 'breadcrumbs-blog-index.png' );
 	} );
 
 	test( 'post index lists seeded posts', async ( { page } ) => {

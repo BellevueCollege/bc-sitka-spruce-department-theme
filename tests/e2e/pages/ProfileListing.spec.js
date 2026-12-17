@@ -1,5 +1,7 @@
 import { test, expect } from '../fixtures/test.js';
 import {
+	expectBreadcrumbScreenshot,
+	expectBreadcrumbTrail,
 	expectFullPageScreenshot,
 	runAxeOnSelector,
 	visitIntegrationPage,
@@ -30,6 +32,20 @@ test.describe( 'Profile listing integration', () => {
 
 	test.beforeEach( async ( { page } ) => {
 		await visitIntegrationPage( page, listingUrl );
+	} );
+
+	test( 'shows breadcrumb trail', async ( { page } ) => {
+		await expectBreadcrumbTrail( page, [
+			{ label: 'E2E Breadcrumb Parent', href: /e2e-breadcrumb-parent\/?$/ },
+			{ label: 'E2E Profile Listing' },
+		] );
+	} );
+
+	test( 'breadcrumb snapshot @visual', async ( { page } ) => {
+		await expectBreadcrumbScreenshot(
+			page,
+			'breadcrumbs-profile-listing.png'
+		);
 	} );
 
 	test( 'renders OHO listing results without empty-state message', async ( { page } ) => {

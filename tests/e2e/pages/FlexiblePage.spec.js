@@ -1,6 +1,8 @@
 import { test, expect } from '../fixtures/test.js';
 import {
 	clickTabcordionControl,
+	expectBreadcrumbScreenshot,
+	expectBreadcrumbTrail,
 	expectFullPageScreenshot,
 	runAxeOnSelector,
 	visitIntegrationPage,
@@ -25,6 +27,17 @@ test.describe( 'Flexible page integration', () => {
 
 	test.beforeEach( async ( { page } ) => {
 		await visitIntegrationPage( page, pageUrl );
+	} );
+
+	test( 'shows breadcrumb trail', async ( { page } ) => {
+		await expectBreadcrumbTrail( page, [
+			{ label: 'E2E Flexible Parent', href: /e2e-flexible-parent\/?$/ },
+			{ label: 'E2E Flexible Page' },
+		] );
+	} );
+
+	test( 'breadcrumb snapshot @visual', async ( { page } ) => {
+		await expectBreadcrumbScreenshot( page, 'breadcrumbs-flexible-page.png' );
 	} );
 
 	test( 'highlights the current page in the sidebar navigation', async ( {
