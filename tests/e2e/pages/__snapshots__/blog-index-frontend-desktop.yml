@@ -40,6 +40,12 @@
         - link "Search":
           - /url: "#"
 - main:
+  - navigation "Breadcrumbs":
+    - list:
+      - listitem:
+        - link "E2E Breadcrumb Parent":
+          - /url: http://127.0.0.1:8889/e2e-dept/e2e-breadcrumb-parent/
+      - listitem: E2E Blog Index
   - heading "E2E Blog Index" [level=1]
   - paragraph: E2E blog index intro summary.
   - img "E2E hero fixture image"
@@ -91,15 +97,15 @@
       - listitem: "1"
       - listitem:
         - link "Go to results page 2 of 2":
-          - /url: http://127.0.0.1:8889/e2e-dept/e2e-blog-index/page/2/
+          - /url: http://127.0.0.1:8889/e2e-dept/e2e-breadcrumb-parent/e2e-blog-index/page/2/
           - text: ""
       - listitem:
         - link "Next page of results":
-          - /url: http://127.0.0.1:8889/e2e-dept/e2e-blog-index/page/2/
+          - /url: http://127.0.0.1:8889/e2e-dept/e2e-breadcrumb-parent/e2e-blog-index/page/2/
           - text: Next 
       - listitem:
         - link "Last page of results":
-          - /url: http://127.0.0.1:8889/e2e-dept/e2e-blog-index/page/2/
+          - /url: http://127.0.0.1:8889/e2e-dept/e2e-breadcrumb-parent/e2e-blog-index/page/2/
           - text: Last 
 - complementary:
   - heading "For questions about this site, contact our site manager" [level=2]

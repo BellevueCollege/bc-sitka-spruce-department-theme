@@ -43,6 +43,8 @@ class Breadcrumbs implements BreadcrumbsInterface {
 
     // Core omits the page whose path matches a CPT rewrite slug; restore that parent.
     $trail = $this->addSlugPage($trail, $show_home ? 1 : 0);
+    // Core's posts-page trail is only the posts page title; restore page ancestors.
+    $trail = $this->addPostsPageAncestors($trail, $show_home ? 1 : 0);
 
     $items = array_map(static function (array $item): string {
       $label = !empty($item['allow_html']) ? wp_kses_post($item['label']) : esc_html($item['label']);
@@ -92,6 +94,39 @@ class Breadcrumbs implements BreadcrumbsInterface {
     foreach (array_merge(array_reverse(get_post_ancestors($page)), [$page->ID]) as $id) {
       if (!in_array(get_permalink($id), $urls, true)) {
         $parents[] = ['label' => get_the_title($id), 'url' => get_permalink($id)];
+      }
+    }
+
+    array_splice($trail, $offset, 0, $parents);
+    return $trail;
+  }
+
+  /**
+   * On the posts page, adds ancestor pages that core breadcrumbs omit.
+   *
+   * @param array<int, array{label: string, url?: string, allow_html?: bool}> $trail
+   *   Breadcrumb items from the core block.
+   * @param int $offset
+   *   Index at which to insert ancestor pages.
+   *
+   * @return array<int, array{label: string, url?: string, allow_html?: bool}>
+   */
+  protected function addPostsPageAncestors(array $trail, int $offset): array {
+    if (!is_home() || is_front_page()) {
+      return $trail;
+    }
+
+    $posts_page_id = (int) get_option('page_for_posts');
+    if (!$posts_page_id) {
+      return $trail;
+    }
+
+    $urls    = array_column($trail, 'url');
+    $parents = [];
+    foreach (array_reverse(get_post_ancestors($posts_page_id)) as $id) {
+      $permalink = get_permalink($id);
+      if (!in_array($permalink, $urls, true)) {
+        $parents[] = ['label' => get_the_title($id), 'url' => $permalink];
       }
     }
 

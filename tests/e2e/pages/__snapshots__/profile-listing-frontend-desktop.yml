@@ -40,6 +40,12 @@
         - link "Search":
           - /url: "#"
 - main:
+  - navigation "Breadcrumbs":
+    - list:
+      - listitem:
+        - link "E2E Breadcrumb Parent":
+          - /url: http://127.0.0.1:8889/e2e-dept/e2e-breadcrumb-parent/
+      - listitem: E2E Profile Listing
   - heading "E2E Profile Listing" [level=1]
   - heading "Search and Filter Directory" [level=2]
   - text: Search by Name
@@ -64,7 +70,7 @@
         - text: Staff
   - button "Submit Search"
   - link "Clear All Filters":
-    - /url: http://127.0.0.1:8889/e2e-dept/e2e-profile-listing/
+    - /url: http://127.0.0.1:8889/e2e-dept/e2e-breadcrumb-parent/e2e-profile-listing/
   - paragraph: /Showing \d+ of \d+ profiles/
   - link "E2E profile fixture image":
     - /url: http://127.0.0.1:8889/e2e-dept/profile/e2e-profile-ada-lovelace/
@@ -232,15 +238,15 @@
       - listitem: "1"
       - listitem:
         - link "Go to results page 2 of 2":
-          - /url: http://127.0.0.1:8889/e2e-dept/e2e-profile-listing/?offset=2
+          - /url: http://127.0.0.1:8889/e2e-dept/e2e-breadcrumb-parent/e2e-profile-listing/?offset=2
           - text: ""
       - listitem:
         - link "Next page of results":
-          - /url: http://127.0.0.1:8889/e2e-dept/e2e-profile-listing/?offset=2
+          - /url: http://127.0.0.1:8889/e2e-dept/e2e-breadcrumb-parent/e2e-profile-listing/?offset=2
           - text: Next 
       - listitem:
         - link "Last page of results":
-          - /url: http://127.0.0.1:8889/e2e-dept/e2e-profile-listing/?offset=2
+          - /url: http://127.0.0.1:8889/e2e-dept/e2e-breadcrumb-parent/e2e-profile-listing/?offset=2
           - text: Last 
   - separator
   - paragraph: E2E profile listing intro paragraph.
