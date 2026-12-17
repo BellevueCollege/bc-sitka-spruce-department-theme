@@ -1,15 +1,4 @@
 {
-	"breadcrumbTrail": {
-		"slug": "breadcrumb-trail",
-		"displayName": "Breadcrumb Trail",
-		"required": true,
-		"blueprintInstallOnly": true,
-		"activateOn": [ "subsite" ],
-		"remote": {
-			"url": "https://downloads.wordpress.org/plugin/breadcrumb-trail.1.1.0.zip"
-		},
-		"activate": "breadcrumb-trail/breadcrumb-trail.php"
-	},
 	"mayflowerBlocks": {
 		"slug": "mayflower-blocks",
 		"displayName": "Mayflower Blocks",
