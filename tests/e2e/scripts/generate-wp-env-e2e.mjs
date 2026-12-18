@@ -6,7 +6,7 @@ import {
 	E2E_WP_PORT,
 	WP_ENV_E2E_AFTER_START_PLAN,
 	WP_ENV_E2E_CONFIG,
-	formatPostnameRewriteStructureForHostShell,
+	formatE2eRewriteStructureForHostShell,
 	getMainSiteBaseUrl,
 	getSubsiteBaseUrl,
 } from '../helpers/e2e-env.js';
@@ -57,7 +57,7 @@ function buildPluginActivationCommands( resolvedPlugins, site ) {
  */
 function buildAfterStartWpCliCommands( resolvedPlugins ) {
 	const themePath = `/var/www/html/wp-content/themes/${ THEME_SLUG }`;
-	const rewriteStructure = formatPostnameRewriteStructureForHostShell();
+	const rewriteStructure = formatE2eRewriteStructureForHostShell();
 
 	return [
 		...buildPluginActivationCommands( resolvedPlugins, 'main' ),

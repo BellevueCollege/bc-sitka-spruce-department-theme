@@ -169,14 +169,6 @@ export function resolveWpEnvCliPath( projectRoot ) {
 }
 
 /**
- * `wp rewrite structure` argument for `/%postname%/`, quoted for the host shell.
- *
- * Bash treats single quotes literally around the value; cmd.exe does not, so quotes
- * would be stored inside WordPress `permalink_structure` on Windows.
- *
- * @return {string}
- */
-/**
  * Quote a WP-CLI argument for the host shell (`cmd.exe` on Windows, POSIX sh elsewhere).
  *
  * @param {string} value
@@ -192,8 +184,17 @@ export function formatWpCliShellArgument( value ) {
 	return `'${ stringValue.replace( /'/g, "'\\''" ) }'`;
 }
 
-export function formatPostnameRewriteStructureForHostShell() {
-	const structure = '/%postname%/';
+/**
+ * `wp rewrite structure` argument for Day and name permalinks, quoted for the host shell.
+ *
+ * Matches production Permalink Settings (`/%year%/%monthnum%/%day%/%postname%/`).
+ * Bash treats single quotes literally around the value; cmd.exe does not, so quotes
+ * would be stored inside WordPress `permalink_structure` on Windows.
+ *
+ * @return {string}
+ */
+export function formatE2eRewriteStructureForHostShell() {
+	const structure = '/%year%/%monthnum%/%day%/%postname%/';
 
 	if ( process.platform === 'win32' ) {
 		return structure;
