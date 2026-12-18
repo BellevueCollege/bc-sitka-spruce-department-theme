@@ -45,6 +45,10 @@ class Breadcrumbs implements BreadcrumbsInterface {
     $trail = $this->addSlugPage($trail, $show_home ? 1 : 0);
     // Core's posts-page trail is only the posts page title; restore page ancestors.
     $trail = $this->addPostsPageAncestors($trail, $show_home ? 1 : 0);
+    // Category/tag archives are only the term; Breadcrumb Trail also linked the posts page.
+    $trail = $this->addPostsPageToPostArchives($trail, $show_home ? 1 : 0);
+    // Singular posts include the posts page; Breadcrumb Trail started at the category.
+    $trail = $this->removePostsPageFromPostSingles($trail);
 
     $items = array_map(static function (array $item): string {
       $label = !empty($item['allow_html']) ? wp_kses_post($item['label']) : esc_html($item['label']);
@@ -132,6 +136,83 @@ class Breadcrumbs implements BreadcrumbsInterface {
 
     array_splice($trail, $offset, 0, $parents);
     return $trail;
+  }
+
+  /**
+   * On post category/tag archives, adds the posts page that core breadcrumbs omit.
+   *
+   * @param array<int, array{label: string, url?: string, allow_html?: bool}> $trail
+   *   Breadcrumb items from the core block.
+   * @param int $offset
+   *   Index at which to insert the posts page.
+   *
+   * @return array<int, array{label: string, url?: string, allow_html?: bool}>
+   */
+  protected function addPostsPageToPostArchives(array $trail, int $offset): array {
+    if (!is_category() && !is_tag()) {
+      return $trail;
+    }
+
+    $posts_page = $this->getPublishedPostsPage();
+    if ($posts_page === null) {
+      return $trail;
+    }
+
+    $permalink = get_permalink($posts_page);
+    if (!$permalink || in_array($permalink, array_column($trail, 'url'), true)) {
+      return $trail;
+    }
+
+    array_splice($trail, $offset, 0, [
+      ['label' => get_the_title($posts_page), 'url' => $permalink],
+    ]);
+    return $trail;
+  }
+
+  /**
+   * On singular posts, drops the posts-page crumb so the trail matches Breadcrumb Trail.
+   *
+   * @param array<int, array{label: string, url?: string, allow_html?: bool}> $trail
+   *   Breadcrumb items from the core block.
+   *
+   * @return array<int, array{label: string, url?: string, allow_html?: bool}>
+   */
+  protected function removePostsPageFromPostSingles(array $trail): array {
+    if (!is_singular('post')) {
+      return $trail;
+    }
+
+    $posts_page = $this->getPublishedPostsPage();
+    if ($posts_page === null) {
+      return $trail;
+    }
+
+    $permalink = get_permalink($posts_page);
+    if (!$permalink) {
+      return $trail;
+    }
+
+    return array_values(array_filter(
+      $trail,
+      static fn(array $item): bool => ($item['url'] ?? '') !== $permalink
+    ));
+  }
+
+  /**
+   * Published posts page, when Reading settings assign one.
+   */
+  protected function getPublishedPostsPage(): ?\WP_Post {
+    $posts_page_id = (int) get_option('page_for_posts');
+    if (!$posts_page_id) {
+      return null;
+    }
+
+    $posts_page = get_post($posts_page_id);
+    if (!$posts_page instanceof \WP_Post || $posts_page->post_status !== 'publish') {
+      return null;
+    }
+
+    return $posts_page;
   }
 
   /**
