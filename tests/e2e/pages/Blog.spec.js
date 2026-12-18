@@ -167,11 +167,14 @@ test.describe( 'Blog templates integration', () => {
 	test( 'single post shows breadcrumb trail', async ( { page } ) => {
 		await visitIntegrationPage( page, blogIndexUrl );
 		await Promise.all( [
-			page.waitForURL( /e2e-list-post-1/ ),
+			page.waitForURL( /\/\d{4}\/\d{2}\/\d{2}\/e2e-list-post-1/ ),
 			page.getByRole( 'link', { name: 'E2E List Post 1', exact: true } ).first().click(),
 		] );
+		// Day and name permalinks map rewrite tags to Year → Month → Day → Post.
 		await expectBreadcrumbTrail( page, [
-			{ label: postsSeed.categoryName, href: /category\/e2e-posts-feature\/?$/ },
+			{ label: '2026', href: /\/2026\/?$/ },
+			{ label: 'October', href: /\/2026\/10\/?$/ },
+			{ label: '7', href: /\/2026\/10\/07\/?$/ },
 			{ label: 'E2E List Post 1' },
 		] );
 	} );
@@ -179,7 +182,7 @@ test.describe( 'Blog templates integration', () => {
 	test( 'single post breadcrumb snapshot @visual', async ( { page } ) => {
 		await visitIntegrationPage( page, blogIndexUrl );
 		await Promise.all( [
-			page.waitForURL( /e2e-list-post-1/ ),
+			page.waitForURL( /\/\d{4}\/\d{2}\/\d{2}\/e2e-list-post-1/ ),
 			page.getByRole( 'link', { name: 'E2E List Post 1', exact: true } ).first().click(),
 		] );
 		await expectBreadcrumbScreenshot( page, 'breadcrumbs-single-post.png' );
