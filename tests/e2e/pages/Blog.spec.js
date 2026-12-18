@@ -106,10 +106,83 @@ test.describe( 'Blog templates integration', () => {
 		await expect( page.getByRole( 'link', { name: 'E2E List Post 1', exact: true } ) ).toHaveCount( 0 );
 	} );
 
+	test( 'category archive shows breadcrumb trail', async ( { page } ) => {
+		await visitIntegrationPage( page, blogIndexUrl );
+		await page.locator( '#post-category-filter' ).selectOption( {
+			label: postsSeed.secondaryCategoryName,
+		} );
+		await Promise.all( [
+			page.waitForURL( /category\// ),
+			page.getByRole( 'button', { name: 'Filter by Category' } ).click(),
+		] );
+		await expectBreadcrumbTrail( page, [
+			{ label: 'E2E Blog Index', href: /e2e-blog-index\/?$/ },
+			{ label: postsSeed.secondaryCategoryName },
+		] );
+	} );
+
+	test( 'category archive breadcrumb snapshot @visual', async ( { page } ) => {
+		await visitIntegrationPage( page, blogIndexUrl );
+		await page.locator( '#post-category-filter' ).selectOption( {
+			label: postsSeed.secondaryCategoryName,
+		} );
+		await Promise.all( [
+			page.waitForURL( /category\// ),
+			page.getByRole( 'button', { name: 'Filter by Category' } ).click(),
+		] );
+		await expectBreadcrumbScreenshot( page, 'breadcrumbs-blog-category.png' );
+	} );
+
+	test( 'date archive shows breadcrumb trail', async ( { page } ) => {
+		await visitIntegrationPage( page, blogIndexUrl );
+		const dateFilter = page.locator( '#post-date-filter' );
+		await dateFilter.selectOption( { index: 1 } );
+		await Promise.all( [
+			page.waitForURL( /\/\d{4}\/\d{2}\/?/ ),
+			page.getByRole( 'button', { name: 'Filter by Date' } ).click(),
+		] );
+		await expectBreadcrumbTrail( page, [
+			{ label: '2026', href: /\/2026\/?$/ },
+			{ label: 'October' },
+		] );
+	} );
+
+	test( 'date archive breadcrumb snapshot @visual', async ( { page } ) => {
+		await visitIntegrationPage( page, blogIndexUrl );
+		const dateFilter = page.locator( '#post-date-filter' );
+		await dateFilter.selectOption( { index: 1 } );
+		await Promise.all( [
+			page.waitForURL( /\/\d{4}\/\d{2}\/?/ ),
+			page.getByRole( 'button', { name: 'Filter by Date' } ).click(),
+		] );
+		await expectBreadcrumbScreenshot( page, 'breadcrumbs-blog-date.png' );
+	} );
+
 	test( 'single post renders title and content', async ( { page } ) => {
 		await visitIntegrationPage( page, blogIndexUrl );
 		await page.getByRole( 'link', { name: samplePostTitle } ).first().click();
 		await expect( page.getByRole( 'heading', { name: samplePostTitle } ) ).toBeVisible();
+	} );
+
+	test( 'single post shows breadcrumb trail', async ( { page } ) => {
+		await visitIntegrationPage( page, blogIndexUrl );
+		await Promise.all( [
+			page.waitForURL( /e2e-list-post-1/ ),
+			page.getByRole( 'link', { name: 'E2E List Post 1', exact: true } ).first().click(),
+		] );
+		await expectBreadcrumbTrail( page, [
+			{ label: postsSeed.categoryName, href: /category\/e2e-posts-feature\/?$/ },
+			{ label: 'E2E List Post 1' },
+		] );
+	} );
+
+	test( 'single post breadcrumb snapshot @visual', async ( { page } ) => {
+		await visitIntegrationPage( page, blogIndexUrl );
+		await Promise.all( [
+			page.waitForURL( /e2e-list-post-1/ ),
+			page.getByRole( 'link', { name: 'E2E List Post 1', exact: true } ).first().click(),
+		] );
+		await expectBreadcrumbScreenshot( page, 'breadcrumbs-single-post.png' );
 	} );
 
 	test( 'frontend aria snapshot @aria', async ( { page }, testInfo ) => {

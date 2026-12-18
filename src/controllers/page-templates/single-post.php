@@ -7,12 +7,9 @@ $context         = Timber::context();
 $context['post'] = Timber::get_post();
 
 // Blog Home fields
-$blog_home_id = get_option( 'page_for_posts' );
-if ( '0' !== $blog_home_id ) {
-	$context['blog_home_url'] = get_permalink( $blog_home_id );
-} else {
-	$context['blog_home_url'] = null;
-}
+$blog_home_id               = (int) get_option( 'page_for_posts' );
+$blog_home_permalink        = $blog_home_id ? get_permalink( $blog_home_id ) : false;
+$context['blog_home_url']   = is_string( $blog_home_permalink ) ? $blog_home_permalink : null;
 
 // ACF Fields
 $context['summary']           = get_field( 'summary') ?? null;
@@ -45,7 +42,7 @@ if ( $raw_contact ) {
         'phone'            => get_field('phone_number', $raw_contact->ID),
         'email'            => get_field('email', $raw_contact->ID),
         'url'              => get_permalink( $raw_contact->ID ),
-        'scheduling_links' => $links, 
+        'scheduling_links' => $links,
     );
 }
 
