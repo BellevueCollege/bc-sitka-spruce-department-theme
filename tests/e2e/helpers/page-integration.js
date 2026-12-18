@@ -316,6 +316,9 @@ export async function expectBreadcrumbTrailWithCurrent( page, options ) {
 	}
 }
 
+/** Remote LambdaTest element captures need longer font/stability polling than the default 5s. */
+const BREADCRUMB_SCREENSHOT_TIMEOUT_MS = 60_000;
+
 /**
  * Element screenshot of the breadcrumb nav for visual parity across templates.
  *
@@ -325,9 +328,12 @@ export async function expectBreadcrumbTrailWithCurrent( page, options ) {
  */
 export async function expectBreadcrumbScreenshot( page, snapshotName ) {
 	const nav = page.getByRole( 'navigation', { name: 'Breadcrumbs' } );
-	await expect( nav ).toBeVisible();
+	await expect( nav ).toBeVisible( {
+		timeout: BREADCRUMB_SCREENSHOT_TIMEOUT_MS,
+	} );
 	await settleLocatorForScreenshot( nav );
 	await expect( nav ).toHaveScreenshot( snapshotName, {
 		maxDiffPixelRatio: 0.02,
+		timeout: BREADCRUMB_SCREENSHOT_TIMEOUT_MS,
 	} );
 }
