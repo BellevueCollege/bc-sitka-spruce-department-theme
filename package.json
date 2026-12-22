@@ -84,6 +84,7 @@
     "@wordpress/scripts": "37.3.0",
     "bc-lightbox-modal": "github:BellevueCollege/bc-lightbox-modal#v1.3.1",
     "bc-theme-layer-bs5": "github:BellevueCollege/bc-theme-layer-bs5#v1.2",
+    "bc-theme-layer-e2e-testing": "git+https://github.com/BellevueCollege/bc-theme-layer-e2e-testing.git#v1.0.0",
     "chromatic": "^18.3.0",
     "concurrently": "^10.0.0",
     "cross-env": "10.1.0",
