@@ -66,6 +66,12 @@ $profile_seed = array(
 	'profileNoPhotoUrl' => $profile_pages['profileNoPhotoUrl'],
 );
 
+// Profile IDs change when this seed reruns. Reattach contact if the featured post already exists.
+$featured_post = e2e_get_post_by_title( 'E2E Featured Post', 'post' );
+if ( $featured_post && function_exists( 'update_field' ) ) {
+	update_field( 'contact', (int) $profile_post_id, (int) $featured_post->ID );
+}
+
 $program_pattern_content = e2e_build_program_post_content(
 	$core_map,
 	$profile_post_id,

@@ -301,10 +301,24 @@ function e2e_upsert_listing_profile(
 	e2e_seed_profile_demographics(
 		$post_id,
 		array(
-			'email'           => 'ada.lovelace@example.com',
-			'gender_pronouns' => 'she/her',
-			'dept-office'     => array( $department_id ),
-			'dept_office'     => array( $department_id ),
+			'email'              => 'ada.lovelace@example.com',
+			'gender_pronouns'    => 'she/her',
+			'dept-office'        => array( $department_id ),
+			'dept_office'        => array( $department_id ),
+			'scheduling_section' => array(
+				array(
+					'scheduling_section_title'       => 'Schedule an Appointment',
+					'scheduling_section_description' => 'E2E scheduling section description.',
+					'schedule_appointment_link'      => array(
+						'title' => 'Book E2E Appointment',
+						'url'   => 'https://example.com/e2e-appointment',
+					),
+					'sched_appt_link'                => array(
+						'title' => 'Book E2E Second Appointment',
+						'url'   => 'https://example.com/e2e-second-appointment',
+					),
+				),
+			),
 		)
 	);
 

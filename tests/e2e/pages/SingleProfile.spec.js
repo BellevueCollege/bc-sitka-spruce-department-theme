@@ -33,6 +33,7 @@ test.describe( 'Single profile integration', () => {
 		await expect( page.getByText( 'Optional Callout' ) ).toBeVisible();
 		await expect( page.getByText( 'she/her' ) ).toBeVisible();
 		await expect( page.getByRole( 'link', { name: 'ada.lovelace@example.com' } ) ).toBeVisible();
+		await expect( page.getByRole( 'link', { name: 'Book E2E Second Appointment' } ) ).toBeVisible();
 		await expect( page.locator( '.profile-overview img' ) ).toBeVisible();
 		await expect( page.locator( '.profile-overview img' ) ).not.toHaveAttribute(
 			'src',

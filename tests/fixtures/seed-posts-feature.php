@@ -148,6 +148,15 @@ foreach ( $post_titles as $index => $title ) {
 // Featured + list posts in the primary category (media variants for blog index coverage).
 update_field( 'featured_media_type', 'image_horizontal', $post_ids['E2E Featured Post'] );
 update_field( 'featured_image_horizontal', $horizontal_attachment_id, $post_ids['E2E Featured Post'] );
+update_field( 'caption', 'E2E featured post caption.', $post_ids['E2E Featured Post'] );
+update_field( 'author_override', 'E2E Author Override', $post_ids['E2E Featured Post'] );
+
+// Blog.spec.js recreates these posts, then reads the cached integration seed.
+// Ada already exists after after-start, so contact must be written here.
+$ada_profile = e2e_get_post_by_title( 'E2E Profile Ada Lovelace', 'profile' );
+if ( $ada_profile ) {
+	update_field( 'contact', (int) $ada_profile->ID, $post_ids['E2E Featured Post'] );
+}
 
 update_field( 'featured_media_type', 'image_horizontal', $post_ids['E2E List Post 1'] );
 update_field( 'featured_image_horizontal', $horizontal_attachment_id, $post_ids['E2E List Post 1'] );

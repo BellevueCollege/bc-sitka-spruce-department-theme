@@ -104,6 +104,7 @@ test.describe( 'Profile listing integration', () => {
 		await expect( pinnedProfile.getByRole( 'link', { name: 'ada.lovelace@example.com' } ) ).toBeVisible();
 		await expect( pinnedProfile.getByRole( 'link', { name: '425-564-0001' } ) ).toBeVisible();
 		await expect( pinnedProfile.getByRole( 'link', { name: 'Book E2E Appointment' } ) ).toBeVisible();
+		await expect( pinnedProfile.getByRole( 'link', { name: 'Book E2E Second Appointment' } ) ).toBeVisible();
 
 		const unpinnedWithContact = page.locator( '.listing__set' ).filter( {
 			has: page.getByRole( 'heading', { name: /Pat Alvarez/i } ),

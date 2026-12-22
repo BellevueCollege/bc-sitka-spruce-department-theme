@@ -90,6 +90,9 @@
     - listitem:
       - link "Book E2E Appointment":
         - /url: https://example.com/e2e-appointment
+    - listitem:
+      - link "Book E2E Second Appointment":
+        - /url: https://example.com/e2e-second-appointment
   - heading "A" [level=2]
   - separator
   - link "E2E profile fixture image":
