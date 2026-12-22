@@ -229,6 +229,8 @@ One WordPress database; parallel workers race on posts and editor state.
 
 ### Viewport projects and `@visual` budget
 
+Playwright projects come from the shared library, then [`playwright.config.js`](../playwright.config.js) sets Sitka desktop to **1280×800** so committed `@visual` PNG widths stay at the pre-centralization size. Tablet stays **768×1024** and mobile stays **375×812**. The shared library default desktop remains **1440×900** for Bellevue.
+
 - `desktop` runs the full functional suite; **tablet** and **mobile** projects use Playwright `grep: /@viewport|@visual/` so narrow viewports only run breakpoint-specific functional tests plus all `@visual` screenshots.
 - Tag breakpoint-only functional tests with **`@viewport`** (tabcordion accordion, application-guide accordion step, header offcanvas/submenu/CTA). Do not tag desktop-only tab tests, axe, `@aria`, or generic layout assertions.
 - `skipDuplicateBlockViewport` limits block-editor `@visual` to **desktop** (tablet/mobile still schedule those tests and skip in the hook). `@aria` stays desktop-only via the narrow project grep.
