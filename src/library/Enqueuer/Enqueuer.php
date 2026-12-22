@@ -220,11 +220,14 @@ class Enqueuer implements EnqueuerInterface {
 	/**
 	 * Determine whether a resource URL is loaded from an external origin.
 	 *
-	 * Protocol-relative URLs (//example.com/...) are treated as external so
-	 * preload hints and enqueue tags share the same crossorigin credentials mode.
+	 * Protocol-relative URLs (//example.com/...) and absolute http(s) URLs are
+	 * treated as external so preload hints and enqueue tags share the same
+	 * crossorigin credentials mode.
 	 */
 	protected function isExternalResource(string $src): bool {
-		return strpos($src, '//') === 0;
+		return strpos($src, '//') === 0
+			|| strpos($src, 'https://') === 0
+			|| strpos($src, 'http://') === 0;
 	}
 
 	/**
