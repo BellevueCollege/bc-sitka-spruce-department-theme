@@ -322,13 +322,35 @@ $core_program_beta_id = e2e_upsert_post(
 	)
 );
 
+$core_program_gamma_id = e2e_upsert_post(
+	'E2E Program Gamma',
+	'program',
+	array(
+		'post_content' => '',
+	)
+);
+
+$core_program_delta_id = e2e_upsert_post(
+	'E2E Program Delta',
+	'program',
+	array(
+		'post_content' => '',
+	)
+);
+
 $program_type_term = e2e_get_taxonomy_term( $program_type_id, 'program_type' );
 $degree_term         = e2e_get_taxonomy_term( $degree_term_id, 'degree' );
+$core_program_ids    = array(
+	(int) $core_program_id,
+	(int) $core_program_beta_id,
+	(int) $core_program_gamma_id,
+	(int) $core_program_delta_id,
+);
 
-wp_set_object_terms( $core_program_id, array( (int) $program_type_id ), 'program_type' );
-wp_set_object_terms( $core_program_id, array( (int) $degree_term_id ), 'degree' );
-wp_set_object_terms( $core_program_beta_id, array( (int) $program_type_id ), 'program_type' );
-wp_set_object_terms( $core_program_beta_id, array( (int) $degree_term_id ), 'degree' );
+foreach ( $core_program_ids as $core_program_post_id ) {
+	wp_set_object_terms( $core_program_post_id, array( (int) $program_type_id ), 'program_type' );
+	wp_set_object_terms( $core_program_post_id, array( (int) $degree_term_id ), 'degree' );
+}
 
 if ( function_exists( 'update_field' ) ) {
 	update_field( 'short_name', 'E2E Alpha', $core_program_id );
@@ -350,6 +372,26 @@ if ( function_exists( 'update_field' ) ) {
 		update_field( 'degree', $degree_term, $core_program_beta_id );
 	}
 	update_field( 'duration', '1 year', $core_program_beta_id );
+
+	update_field( 'short_name', 'E2E Gamma', $core_program_gamma_id );
+	update_field( 'overview', 'E2E tertiary core program overview.', $core_program_gamma_id );
+	if ( $program_type_term ) {
+		update_field( 'type', $program_type_term, $core_program_gamma_id );
+	}
+	if ( $degree_term ) {
+		update_field( 'degree', $degree_term, $core_program_gamma_id );
+	}
+	update_field( 'duration', '3 years', $core_program_gamma_id );
+
+	update_field( 'short_name', 'E2E Delta', $core_program_delta_id );
+	update_field( 'overview', 'E2E quaternary core program overview.', $core_program_delta_id );
+	if ( $program_type_term ) {
+		update_field( 'type', $program_type_term, $core_program_delta_id );
+	}
+	if ( $degree_term ) {
+		update_field( 'degree', $degree_term, $core_program_delta_id );
+	}
+	update_field( 'duration', '4 years', $core_program_delta_id );
 }
 
 $pathway_id    = 0;
@@ -372,8 +414,9 @@ if ( post_type_exists( 'pathway' ) && post_type_exists( 'focus-area' ) ) {
 		)
 	);
 
-	e2e_assign_core_program_pathways( $core_program_id, array( $pathway_id ), array( $focus_area_id ) );
-	e2e_assign_core_program_pathways( $core_program_beta_id, array( $pathway_id ), array( $focus_area_id ) );
+	foreach ( $core_program_ids as $core_program_post_id ) {
+		e2e_assign_core_program_pathways( $core_program_post_id, array( $pathway_id ), array( $focus_area_id ) );
+	}
 }
 
 $map = array(

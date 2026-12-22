@@ -67,6 +67,15 @@ test.describe( 'Single program integration', () => {
 		await expect( betaProgramCard ).toBeVisible();
 		await expect( betaProgramCard ).toContainText( 'E2E BC Pathway' );
 		await expect( betaProgramCard ).toContainText( 'E2E Professional/Technical Degree' );
+		await expect( main.locator( '.related-program-card' ).nth( 1 ) ).toBeVisible();
+		await main
+			.locator( '.related-program-slides' )
+			.getByRole( 'button', { name: 'Go to the next program.' } )
+			.click();
+		const laterProgramCard = main.locator( '.related-program-card' ).filter( {
+			has: page.getByRole( 'link', { name: 'E2E Delta' } ),
+		} ).first();
+		await expect( laterProgramCard ).toBeVisible();
 		await expect( main.getByText( 'E2E Degree' ).first() ).toBeVisible();
 		await expect( main.getByText( '2 years' ).first() ).toBeVisible();
 		await expect( main.getByRole( 'link', { name: /Ada Lovelace/i } ).first() ).toBeVisible();
