@@ -96,6 +96,9 @@ test.describe( 'Department homepage integration', () => {
 		await expect( gallery.locator( 'a.image-overlay[data-fancybox]' ) ).toHaveCount( 1 );
 		await expect( gallery.getByRole( 'heading', { name: 'E2E Gallery Video Slide' } ) ).toBeAttached();
 		await expect( gallery.getByText( 'E2E gallery caption slide description.' ) ).toBeAttached();
+		await expect(
+			gallery.getByRole( 'button', { name: 'Go to the previous slide.' } )
+		).toBeDisabled();
 		await gallery.locator( '.slider-navigation__next' ).click();
 		await expect( gallery.getByRole( 'heading', { name: 'E2E Gallery Video Slide' } ) ).toBeVisible();
 
