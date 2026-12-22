@@ -91,6 +91,14 @@ test.describe( 'Profile listing integration', () => {
 		await expect( page.getByRole( 'checkbox', { name: 'E2E Faculty', exact: true } ) ).toHaveCount( 0 );
 	} );
 
+	test( 'filters the directory by profile name', async ( { page } ) => {
+		await page.getByLabel( 'Search by Name' ).fill( 'Ada Lovelace' );
+		await page.getByRole( 'button', { name: 'Submit Search' } ).click();
+		const results = page.locator( PROFILE_RESULTS );
+		await expect( results.getByRole( 'heading', { name: /Ada Lovelace/i } ) ).toBeVisible();
+		await expect( results.getByRole( 'heading', { name: /Grace Hopper/i } ) ).toHaveCount( 0 );
+	} );
+
 	test( 'filters the directory by staff profile type', async ( { page } ) => {
 		await page.getByRole( 'checkbox', { name: 'Staff', exact: true } ).check();
 		await page.getByRole( 'button', { name: 'Submit Search' } ).click();

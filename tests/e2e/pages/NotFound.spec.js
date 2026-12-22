@@ -2,13 +2,17 @@ import { test, expect } from '../fixtures/test.js';
 import {
 	expectFullPageScreenshot,
 	runAxeOnSelector,
+	visitIntegrationPage,
 } from '../helpers/page-integration.js';
 import { skipDuplicateBlockViewport } from '../helpers/viewports.js';
-import { seedSiteChromeData } from '../helpers/wp-cli.js';
+import { seedIntegrationData, seedSiteChromeData } from '../helpers/wp-cli.js';
+
+let blogIndexUrl;
 
 test.describe( '404 page integration', () => {
 	test.beforeAll( () => {
 		seedSiteChromeData();
+		blogIndexUrl = seedIntegrationData().blogIndexUrl;
 	} );
 
 	test.beforeEach( async ( { page } ) => {
@@ -18,6 +22,20 @@ test.describe( '404 page integration', () => {
 
 	test( 'renders the error page inside site chrome', async ( { page } ) => {
 		await expect( page.locator( 'footer.footer' ) ).toBeVisible();
+		await expect(
+			page.getByRole( 'heading', { name: '404 Error: Page Not Found' } )
+		).toBeVisible();
+	} );
+
+	test( 'returns 404 for WordPress search on home and the blog index', async ( { page } ) => {
+		await page.goto( './?s=e2e' );
+		await expect(
+			page.getByRole( 'heading', { name: '404 Error: Page Not Found' } )
+		).toBeVisible();
+
+		const blogSearchUrl = new URL( blogIndexUrl );
+		blogSearchUrl.searchParams.set( 's', 'e2e' );
+		await visitIntegrationPage( page, blogSearchUrl.toString() );
 		await expect(
 			page.getByRole( 'heading', { name: '404 Error: Page Not Found' } )
 		).toBeVisible();
