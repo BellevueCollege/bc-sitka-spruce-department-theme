@@ -74,8 +74,15 @@ test.describe( 'Department homepage integration', () => {
 		await expect( stats.locator( '.fa-graduation-cap' ) ).toBeVisible();
 		await expect( stats.locator( '.diff--hero__photo img' ) ).toBeVisible();
 		await expect( main.getByRole( 'heading', { name: 'E2E Listing Item One' } ) ).toBeVisible();
+		await expect( main.getByRole( 'link', { name: 'E2E Listing Link' } ) ).toBeVisible();
+		await expect( main.getByRole( 'link', { name: 'E2E Listing Button' } ) ).toBeVisible();
+		await expect( main.getByRole( 'link', { name: 'E2E Announcement Button' } ) ).toBeVisible();
+		await expect( main.locator( '.announcement img' ).first() ).toBeVisible();
 		await expect( main.getByText( 'E2E department accordion panel one.' ) ).toBeVisible();
 		await expect( main.getByRole( 'heading', { name: 'E2E Checkerboard One' } ) ).toBeVisible();
+		await expect( main.getByText( 'E2E checkerboard video caption.' ) ).toBeVisible();
+		await expect( main.getByRole( 'link', { name: 'E2E Checkerboard Link' } ) ).toBeVisible();
+		await expect( main.getByRole( 'link', { name: 'Play video E2E Checkerboard One' } ) ).toBeVisible();
 		await expect( main.getByRole( 'link', { name: /Ada Lovelace/i } ).first() ).toBeVisible();
 		await expect( main.getByRole( 'link', { name: /Grace Hopper/i } ).first() ).toBeVisible();
 		await expect( main.getByText( 'No employees found!' ) ).toHaveCount( 0 );

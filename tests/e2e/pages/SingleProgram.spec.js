@@ -39,12 +39,18 @@ test.describe( 'Single program integration', () => {
 		await expect( page.getByText( 'E2E learning list item one.' ) ).toBeVisible();
 		await expect( page.getByRole( 'heading', { name: 'Program Highlights' } ) ).toBeVisible();
 		await expect( page.getByRole( 'heading', { name: 'Highlight 1' } ) ).toBeVisible();
+		await expect( page.getByText( 'E2E checkerboard video caption.' ) ).toBeVisible();
+		await expect( page.getByRole( 'link', { name: 'E2E Checkerboard Link' } ) ).toBeVisible();
+		await expect( page.getByRole( 'link', { name: 'Play video Highlight 1' } ) ).toBeVisible();
 		const programStats = page.getByRole( 'region', { name: 'Stats Relevant to this Program' } );
 		await expect( programStats ).toContainText( 'E2E Stat 1' );
 		await expect( programStats ).not.toContainText( 'E2E Stat 2' );
 		await expect( programStats ).not.toContainText( 'E2E Stat 3' );
 		await expect( page.getByRole( 'heading', { name: 'Featured Experience' } ) ).toBeVisible();
 		await expect( page.locator( '.testimonial-section img' ) ).toBeVisible();
+		await expect( page.getByText( 'E2E testimonial quote.' ) ).toBeVisible();
+		await expect( page.getByText( 'E2E Testimonial Author' ) ).toBeVisible();
+		await expect( page.getByRole( 'link', { name: 'E2E Testimonial CTA' } ) ).toBeVisible();
 		await expect( page.getByRole( 'link', { name: 'E2E BC Pathway' } ) ).toBeVisible();
 		await expect( page.getByRole( 'link', { name: 'E2E Focus Area' } ) ).toBeVisible();
 	} );

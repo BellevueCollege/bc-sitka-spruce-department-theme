@@ -9,13 +9,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/e2e-core-content-helpers.php';
+
 /**
  * Apply shared homepage enrichment (hero optional).
  *
  * @param string               $content         Block markup.
  * @param string               $site_type       dept|div|suppt.
  * @param int                  $attachment_id   Hero/listing image attachment ID (0 skips hero wire).
- * @param array<string, mixed> $context         profile_ids, program_ids arrays.
+ * @param array<string, mixed> $context         profile_ids, program_ids, department_term_id, profile_type_term_id.
  * @return string
  */
 function e2e_enrich_homepage_content(
@@ -29,12 +31,20 @@ function e2e_enrich_homepage_content(
 	}
 
 	$content = e2e_homepage_populate_listing_items( $content, $attachment_id );
+	$content = e2e_homepage_wire_listing_item_links( $content );
 	$content = e2e_homepage_wire_checkerboards( $content, $attachment_id );
 	$content = e2e_homepage_wire_news_feature_blocks( $content );
-	$content = e2e_homepage_wire_profiles_sections( $content, $context['profile_ids'] ?? array() );
+	$content = e2e_homepage_wire_profiles_sections(
+		$content,
+		$context['profile_ids'] ?? array(),
+		$site_type,
+		(int) ( $context['department_term_id'] ?? 0 ),
+		(int) ( $context['profile_type_term_id'] ?? 0 )
+	);
 
 	if ( $site_type === 'dept' ) {
 		$content = e2e_homepage_wire_degrees_section( $content, $context['program_ids'] ?? array() );
+		$content = e2e_homepage_wire_department_announcement( $content, $attachment_id );
 		$content = e2e_homepage_populate_department_accordion( $content );
 		$content = e2e_homepage_wire_media_gallery( $content, $attachment_id );
 	}
@@ -81,6 +91,47 @@ function e2e_homepage_populate_listing_items( string $content, int $attachment_i
 }
 
 /**
+ * Seed one link and a button on the first homepage listing item.
+ *
+ * @param string $content Block markup.
+ * @return string
+ */
+function e2e_homepage_wire_listing_item_links( string $content ): string {
+	$attributes = array(
+		'name' => 'bc-sitka-spruce/listing-section-list-item-links',
+		'data' => array(
+			'links'         => 1,
+			'_links'        => 'field_671c16736ca54',
+			'links_0_link'  => array(
+				'title'  => 'E2E Listing Link',
+				'url'    => 'https://example.com/e2e-listing-link',
+				'target' => '',
+			),
+			'_links_0_link' => 'field_671c169e6ca55',
+			'button'  => array(
+				'title'  => 'E2E Listing Button',
+				'url'    => 'https://example.com/e2e-listing-button',
+				'target' => '',
+			),
+			'_button' => 'field_671c16e16ca56',
+		),
+		'mode' => 'auto',
+		'lock' => array(
+			'remove' => true,
+			'move'   => false,
+		),
+	);
+	$replacement = '<!-- wp:bc-sitka-spruce/listing-section-list-item-links ' . wp_json_encode( $attributes ) . ' /-->';
+
+	return preg_replace(
+		'#<!-- wp:bc-sitka-spruce/listing-section-list-item-links(?:\s+\{.*?\})?\s*/-->#s',
+		$replacement,
+		$content,
+		1
+	) ?? $content;
+}
+
+/**
  * @param string $content       Block markup.
  * @param int    $attachment_id Image attachment ID.
  * @return string
@@ -120,7 +171,83 @@ function e2e_homepage_wire_checkerboards( string $content, int $attachment_id ):
 		2
 	) ?? $content;
 
-	return $content;
+	return e2e_wire_first_checkerboard_video_row( $content );
+}
+
+/**
+ * Seed video, caption, and one link on the first checkerboard row.
+ *
+ * The play overlay renders only when the row already has an image.
+ *
+ * @param string $content Block markup.
+ * @return string
+ */
+function e2e_wire_first_checkerboard_video_row( string $content ): string {
+	$content = preg_replace(
+		'/"field_62ff9d4b85359_field_62ff8067719f7":""/',
+		'"field_62ff9d4b85359_field_62ff8067719f7":"https://www.youtube.com/watch?v=ScMzIvxBSi4"',
+		$content,
+		1
+	) ?? $content;
+
+	$content = preg_replace(
+		'/"field_62ff9d4b85359_field_62ff8073719f8":"[^"]*"/',
+		'"field_62ff9d4b85359_field_62ff8073719f8":"E2E checkerboard video caption."',
+		$content,
+		1
+	) ?? $content;
+
+	$links_json = wp_json_encode(
+		array(
+			array(
+				'field_62ff808c719fb' => array(
+					'title'  => 'E2E Checkerboard Link',
+					'url'    => 'https://example.com/e2e-checkerboard',
+					'target' => '',
+				),
+			),
+		)
+	);
+
+	return preg_replace(
+		'/"field_62ff9d4b85359_field_62ff8082719fa":""/',
+		'"field_62ff9d4b85359_field_62ff8082719fa":' . $links_json,
+		$content,
+		1
+	) ?? $content;
+}
+
+/**
+ * Seed image and button on the department homepage announcement.
+ *
+ * Links stay empty so AnnouncementBanner.spec.js remains the links matrix.
+ *
+ * @param string $content       Block markup.
+ * @param int    $attachment_id Image attachment ID.
+ * @return string
+ */
+function e2e_homepage_wire_department_announcement( string $content, int $attachment_id ): string {
+	if ( $attachment_id > 0 ) {
+		$content = str_replace(
+			'"field_66e4c50d2ef34":""',
+			'"field_66e4c50d2ef34":' . $attachment_id,
+			$content
+		);
+	}
+
+	$button_json = wp_json_encode(
+		array(
+			'title'  => 'E2E Announcement Button',
+			'url'    => 'https://example.com/e2e-announcement',
+			'target' => '',
+		)
+	);
+
+	return str_replace(
+		'"field_66e4c39ecf5ec":{"title":"","url":"","target":""}',
+		'"field_66e4c39ecf5ec":' . $button_json,
+		$content
+	);
 }
 
 /**
@@ -149,11 +276,20 @@ function e2e_homepage_wire_news_feature_blocks( string $content ): string {
 }
 
 /**
- * @param string $content     Block markup.
- * @param int[]  $profile_ids Profile post IDs (first = leadership row, rest = faculty row).
+ * @param string $content              Block markup.
+ * @param int[]  $profile_ids          Profile post IDs (first = leadership row, rest = faculty row).
+ * @param string $site_type            dept|div|suppt.
+ * @param int    $department_term_id   Department term for the division faculty taxonomy row.
+ * @param int    $profile_type_term_id Faculty profile type term for that taxonomy row.
  * @return string
  */
-function e2e_homepage_wire_profiles_sections( string $content, array $profile_ids ): string {
+function e2e_homepage_wire_profiles_sections(
+	string $content,
+	array $profile_ids,
+	string $site_type,
+	int $department_term_id,
+	int $profile_type_term_id
+): string {
 	$profile_ids = array_values( array_filter( array_map( 'intval', $profile_ids ) ) );
 	if ( $profile_ids === array() ) {
 		return $content;
@@ -164,7 +300,9 @@ function e2e_homepage_wire_profiles_sections( string $content, array $profile_id
 		$content
 	) ?: 0;
 
-	if ( $taxonomy_row_count <= 1 ) {
+	if ( $site_type === 'div' ) {
+		$row_profile_sets = array( array( $profile_ids[0] ) );
+	} elseif ( $taxonomy_row_count <= 1 ) {
 		$row_profile_sets = array( $profile_ids );
 	} else {
 		$row_profile_sets = array(
@@ -193,20 +331,33 @@ function e2e_homepage_wire_profiles_sections( string $content, array $profile_id
 	) ?? $content;
 
 	foreach ( $row_profile_sets as $row_ids ) {
-		$profiles_json = wp_json_encode( $row_ids );
-		$node_row      = '"field_6718186dcf4ee":"node","field_67181986c01c6":' . $profiles_json;
-		$content       = preg_replace(
+		$profiles_json      = wp_json_encode( $row_ids );
+		$node_row           = '"field_6718186dcf4ee":"node","field_67181986c01c6":' . $profiles_json;
+		$content_before_row = $content;
+		$content            = preg_replace(
 			'/"field_6718186dcf4ee":"taxonomy","field_67181a0cebcad":"[^"]*","field_67181b0c4e673":"[^"]*"/',
 			$node_row,
 			$content,
 			1
 		) ?? $content;
-		$content       = preg_replace(
-			'/"field_6718186dcf4ee":"taxonomy","field_67181a0cebcad":"","field_67181b0c4e673":""/',
-			$node_row,
+
+		// The empty-field pattern is a fallback. A second replace after a match would convert the next row.
+		if ( $content === $content_before_row ) {
+			$content = preg_replace(
+				'/"field_6718186dcf4ee":"taxonomy","field_67181a0cebcad":"","field_67181b0c4e673":""/',
+				$node_row,
+				$content,
+				1
+			) ?? $content;
+		}
+	}
+
+	if ( $site_type === 'div' ) {
+		$content = e2e_wire_profiles_sections_in_content(
 			$content,
-			1
-		) ?? $content;
+			$department_term_id,
+			$profile_type_term_id
+		);
 	}
 
 	return $content;
@@ -371,14 +522,46 @@ function e2e_homepage_wire_testimonial_section( string $content, int $attachment
 	);
 
 	$content = str_replace(
+		'"field_66c3c8aa61b5a":"This is a quote from a student, faculty, alumni, or visitor that demonstrates the quality of Bellevue lorem ipsum dolor sie amet consectet etur adip iscing elit."',
+		'"field_66c3c8aa61b5a":"E2E testimonial quote."',
+		$content
+	);
+
+	$content = str_replace(
+		'"field_66c3c8aa61b5a":"This is a quote from a student, faculty, alumni, or visitor that demonstrates the quality of Bellevue College"',
+		'"field_66c3c8aa61b5a":"E2E testimonial quote."',
+		$content
+	);
+
+	$content = str_replace(
 		'"field_66c3c92af5205":""',
 		'"field_66c3c92af5205":"E2E Testimonial Author"',
 		$content
 	);
 
-	return str_replace(
+	$content = str_replace(
+		'"field_66c3c92af5205":"Student Name"',
+		'"field_66c3c92af5205":"E2E Testimonial Author"',
+		$content
+	);
+
+	$content = str_replace(
 		'"field_66c3c93cf5206":""',
 		'"field_66c3c93cf5206":"E2E testimonial attribution line."',
+		$content
+	);
+
+	$cta_json = wp_json_encode(
+		array(
+			'title'  => 'E2E Testimonial CTA',
+			'url'    => 'https://example.com/e2e-testimonial',
+			'target' => '',
+		)
+	);
+
+	return str_replace(
+		'"field_66c3c979f5207":{"title":"","url":"","target":""}',
+		'"field_66c3c979f5207":' . $cta_json,
 		$content
 	);
 }

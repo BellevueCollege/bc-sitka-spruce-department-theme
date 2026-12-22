@@ -62,9 +62,14 @@ test.describe( 'Division homepage integration', () => {
 		await expect( stats ).toContainText( 'E2E Stat 1' );
 		await expect( stats ).toContainText( 'E2E Stat 4' );
 		await expect( main.getByRole( 'heading', { name: 'E2E Listing Item One' } ) ).toBeVisible();
+		await expect( main.getByRole( 'link', { name: 'E2E Listing Link' } ) ).toBeVisible();
+		await expect( main.getByRole( 'link', { name: 'E2E Listing Button' } ) ).toBeVisible();
 		await expect( main.getByRole( 'heading', { name: 'E2E Checkerboard One' } ) ).toBeVisible();
+		await expect( main.getByText( 'E2E checkerboard video caption.' ) ).toBeVisible();
+		await expect( main.getByRole( 'link', { name: 'E2E Checkerboard Link' } ) ).toBeVisible();
 		await expect( main.getByRole( 'link', { name: /Ada Lovelace/i } ).first() ).toBeVisible();
 		await expect( main.getByRole( 'heading', { name: 'Full-Time Faculty' } ) ).toBeVisible();
+		await expect( main.getByRole( 'link', { name: /Grace Hopper/i } ).first() ).toBeVisible();
 		await expect( main.getByText( 'No employees found!' ) ).toHaveCount( 0 );
 
 		if ( testInfo.project.name === 'desktop' ) {

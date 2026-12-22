@@ -170,11 +170,20 @@
         - link "E2E Focus Area Opens in a new tab":
           - /url: http://127.0.0.1:8889/academics/bc-pathways/e2e-bc-pathway/#e2e-focus-area-tab-open
   - article:
+    - figure:
+      - img "E2E hero fixture image"
     - heading "Announcement Banner" [level=2]
     - paragraph: Maecenas mattis pretium imperdiet. Morbi id lobortis mauris, vitae volutpat dui. Nullam vehicula metus in massa.
+    - link "E2E Announcement Button":
+      - /url: https://example.com/e2e-announcement
   - heading "Listing Section" [level=2]
   - heading "E2E Listing Item One" [level=3]
   - paragraph: E2E listing body copy for E2E Listing Item One.
+  - paragraph:
+    - link "E2E Listing Link":
+      - /url: https://example.com/e2e-listing-link
+  - link "E2E Listing Button":
+    - /url: https://example.com/e2e-listing-button
   - paragraph
   - img "E2E hero fixture image"
   - heading "E2E Listing Item Two" [level=3]
@@ -228,10 +237,16 @@
   - paragraph: E2E Faculty
   - heading "Checkerboards Headline" [level=2]
   - text: E2E checkerboard section supporting copy.
-  - figure "E2E checkerboard row body copy.":
+  - figure "E2E checkerboard video caption.":
     - img "E2E hero fixture image"
+    - link "Play video E2E Checkerboard One":
+      - /url: "#bc-lightbox-modal"
     - text: ""
   - heading "E2E Checkerboard One" [level=3]
+  - list:
+    - listitem:
+      - link "E2E Checkerboard Link":
+        - /url: https://example.com/e2e-checkerboard
   - figure "E2E checkerboard row body copy.":
     - img "E2E hero fixture image"
     - text: ""

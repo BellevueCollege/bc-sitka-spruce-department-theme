@@ -32,6 +32,9 @@ test.describe( 'Flexible page integration', () => {
 	} ) => {
 		const current = page.locator( '.current_page_item' );
 		await expect( current ).toContainText( 'E2E Flexible Page' );
+		const sidebar = page.locator( '.nav-sidebar' );
+		await expect( sidebar.getByRole( 'link', { name: 'E2E Flexible Page' } ) ).toBeVisible();
+		await expect( sidebar.getByRole( 'link', { name: 'E2E Hidden Flexible Sibling' } ) ).toHaveCount( 0 );
 	} );
 
 	test( 'shows flexible page intro text and header image', async ( { page } ) => {

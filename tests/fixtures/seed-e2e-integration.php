@@ -114,8 +114,10 @@ $homepage_patterns = array(
 $homepage_urls = array();
 
 $homepage_enrichment_context = array(
-	'profile_ids'  => $homepage_profile_ids,
-	'program_ids'  => array( (int) $program_alpha_id, (int) $program_beta_id ),
+	'profile_ids'          => $homepage_profile_ids,
+	'program_ids'          => array( (int) $program_alpha_id, (int) $program_beta_id ),
+	'department_term_id'   => (int) $profile_department_id,
+	'profile_type_term_id' => (int) $profile_type_id,
 );
 
 foreach ( $homepage_titles as $site_type => $title ) {
@@ -183,6 +185,18 @@ e2e_set_page_flexible_intro(
 	'E2E flexible page intro summary.',
 	$hero_attachment_id
 );
+
+$hidden_flexible_sibling_id = e2e_upsert_post(
+	'E2E Hidden Flexible Sibling',
+	'page',
+	array(
+		'post_parent'  => $flexible_parent_id,
+		'post_content' => '<!-- wp:paragraph --><p>E2E hidden flexible sibling.</p><!-- /wp:paragraph -->',
+	)
+);
+if ( function_exists( 'update_field' ) ) {
+	update_field( 'hide_from_side_nav', 1, $hidden_flexible_sibling_id );
+}
 
 $section_adjacency_content = e2e_section_adjacency_page_markup(
 	$core_map,

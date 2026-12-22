@@ -20,6 +20,7 @@ function e2e_application_guide_block_markup( int $card_image_attachment_id ): st
 	$content = e2e_strip_editor_setup_alert( $content );
 
 	$content = e2e_application_guide_add_second_student_tab( $content );
+	$content = e2e_application_guide_populate_guidelines_callout( $content );
 	$content = e2e_application_guide_populate_step_bodies( $content );
 	$content = e2e_application_guide_populate_accordion( $content );
 	$content = e2e_application_guide_populate_resource_cards( $content, $card_image_attachment_id );
@@ -65,11 +66,24 @@ MARKUP;
 }
 
 /**
+ * Fill links and a button on the guidelines Optional Callout.
+ *
+ * @param string $content Block markup.
+ * @return string
+ */
+function e2e_application_guide_populate_guidelines_callout( string $content ): string {
+	$pattern_callout = '<!-- wp:bc-sitka-spruce/callout {"name":"bc-sitka-spruce/callout","data":{"display_callout":"1","_display_callout":"field_66b1334b05e6b","title":"Optional Callout","_title":"field_66b13323cdbd0","text":"Maecenas mattis pretium imperdiet. Morbi id lobortis mauris, vitae volutpat dui. Nullam vehicula metus in massa.","_text":"field_66b1337a05e6c","links":"","_links":"field_66b1338d05e6d","button":"","_button":"field_673bccabb8e8e"},"mode":"preview"} /-->';
+	$filled_callout  = '<!-- wp:bc-sitka-spruce/callout {"name":"bc-sitka-spruce/callout","data":{"display_callout":"1","_display_callout":"field_66b1334b05e6b","title":"Optional Callout","_title":"field_66b13323cdbd0","text":"Maecenas mattis pretium imperdiet. Morbi id lobortis mauris, vitae volutpat dui. Nullam vehicula metus in massa.","_text":"field_66b1337a05e6c","links":1,"_links":"field_66b1338d05e6d","links_0_link":{"title":"E2E Guidelines Callout Link","url":"https://example.com/e2e-guidelines-callout","target":""},"_links_0_link":"field_66b133b405e6e","button":{"title":"E2E Guidelines Callout Button","url":"https://example.com/e2e-guidelines-callout-button","target":""},"_button":"field_673bccabb8e8e"},"mode":"preview"} /-->';
+
+	return str_replace( $pattern_callout, $filled_callout, $content );
+}
+
+/**
  * @param string $content Block markup.
  * @return string
  */
 function e2e_application_guide_populate_step_bodies( string $content ): string {
-	$step_one_callout = '<!-- wp:bc-sitka-spruce/callout {"name":"bc-sitka-spruce/callout","data":{"display_callout":"1","_display_callout":"field_66b1334b05e6b","title":"E2E Step Callout","_title":"field_66b13323cdbd0","text":"E2E optional callout on step one only.","_text":"field_66b1337a05e6c","links":"","_links":"field_66b1338d05e6d","button":"","_button":"field_673bccabb8e8e"},"mode":"preview"} /-->';
+	$step_one_callout = '<!-- wp:bc-sitka-spruce/callout {"name":"bc-sitka-spruce/callout","data":{"display_callout":"1","_display_callout":"field_66b1334b05e6b","title":"E2E Step Callout","_title":"field_66b13323cdbd0","text":"E2E optional callout on step one only.","_text":"field_66b1337a05e6c","links":1,"_links":"field_66b1338d05e6d","links_0_link":{"title":"E2E Step Callout Link","url":"https://example.com/e2e-step-callout","target":""},"_links_0_link":"field_66b133b405e6e","button":{"title":"E2E Step Callout Button","url":"https://example.com/e2e-step-callout-button","target":""},"_button":"field_673bccabb8e8e"},"mode":"preview"} /-->';
 
 	$content = preg_replace(
 		'#(<h4 class="application-step-single-heading h2">Step 1: Step Title</h4><!-- wp:paragraph -->\s*)<p></p>#',
@@ -95,6 +109,17 @@ function e2e_application_guide_populate_step_bodies( string $content ): string {
 		$content,
 		1
 	) ?? $content;
+
+	$step_two_callout = '<!-- wp:bc-sitka-spruce/callout {"name":"bc-sitka-spruce/callout","data":{"display_callout":"0","_display_callout":"field_66b1334b05e6b"},"mode":"preview"} /-->';
+	$step_two_needle  = '<p>E2E application step two body without callout.</p>' . "\n"
+		. '<!-- /wp:paragraph --></div>' . "\n"
+		. '<!-- /wp:bc-sitka-spruce/application-step-single-content -->' . "\n\n"
+		. '<!-- wp:bc-sitka-spruce/callout {"name":"bc-sitka-spruce/callout","mode":"preview"} /-->';
+	$step_two_replace = '<p>E2E application step two body without callout.</p>' . "\n"
+		. '<!-- /wp:paragraph --></div>' . "\n"
+		. '<!-- /wp:bc-sitka-spruce/application-step-single-content -->' . "\n\n"
+		. $step_two_callout;
+	$content          = str_replace( $step_two_needle, $step_two_replace, $content );
 
 	return $content;
 }
@@ -137,7 +162,7 @@ MARKUP;
  * @return string
  */
 function e2e_application_guide_populate_accordion_callout( string $content ): string {
-	$callout = '<!-- wp:bc-sitka-spruce/callout {"name":"bc-sitka-spruce/callout","data":{"display_callout":"1","_display_callout":"field_66b1334b05e6b","title":"E2E Accordion Callout","_title":"field_66b13323cdbd0","text":"E2E accordion section callout body.","_text":"field_66b1337a05e6c","links":"","_links":"field_66b1338d05e6d","button":"","_button":"field_673bccabb8e8e"},"mode":"preview"} /-->';
+	$callout = '<!-- wp:bc-sitka-spruce/callout {"name":"bc-sitka-spruce/callout","data":{"display_callout":"1","_display_callout":"field_66b1334b05e6b","title":"E2E Accordion Callout","_title":"field_66b13323cdbd0","text":"E2E accordion section callout body.","_text":"field_66b1337a05e6c","links":1,"_links":"field_66b1338d05e6d","links_0_link":{"title":"E2E Accordion Callout Link","url":"https://example.com/e2e-accordion-callout","target":""},"_links_0_link":"field_66b133b405e6e","button":{"title":"E2E Accordion Callout Button","url":"https://example.com/e2e-accordion-callout-button","target":""},"_button":"field_673bccabb8e8e"},"mode":"preview"} /-->';
 
 	return str_replace(
 		'<!-- wp:bc-sitka-spruce/callout {"name":"bc-sitka-spruce/callout","mode":"preview"} /-->' . "\n" . '<!-- /wp:bc-sitka-spruce/accordion-section -->',
