@@ -46,8 +46,11 @@
     - text: "Located within:"
     - link "E2E Parent Division":
       - /url: https://example.com/e2e-parent-division
-  - paragraph: Mission statement/service provision overview for this department. Curabitur fringilla sapien a mauris cursus efficitur. Quisque vel neque vitae tortor congue malesuada. Duis faucibus molestie lacus id gravida. Nunc sed lacus molestie, vel laoreet risus malesuada doler ipsum lorem sed nullam.
-  - text: Optional Button Optional Button
+  - paragraph: E2E homepage intro text.
+  - link "E2E Homepage Apply":
+    - /url: https://example.com/e2e-homepage-apply
+  - link "E2E Homepage Request Info":
+    - /url: https://example.com/e2e-homepage-request-info
   - complementary:
     - img "E2E hero fixture image"
     - heading "Location" [level=2]

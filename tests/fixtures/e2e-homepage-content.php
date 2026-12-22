@@ -30,6 +30,7 @@ function e2e_enrich_homepage_content(
 		$content = e2e_wire_hero_image_in_content( $content, $attachment_id );
 	}
 
+	$content = e2e_homepage_wire_intro_and_buttons( $content );
 	$content = e2e_homepage_populate_listing_items( $content, $attachment_id );
 	$content = e2e_homepage_wire_listing_item_links( $content );
 	$content = e2e_homepage_wire_checkerboards( $content, $attachment_id );
@@ -622,4 +623,71 @@ function e2e_homepage_populate_support_accordion( string $content ): string {
 		$content,
 		1
 	) ?? $content;
+}
+
+/**
+ * Replace pattern homepage summary and Optional Buttons with e2e copy and links.
+ *
+ * Pattern buttons omit href and set aria-disabled, so seeded pages need real links.
+ *
+ * @param string $content Block markup.
+ * @return string
+ */
+function e2e_homepage_wire_intro_and_buttons( string $content ): string {
+	$content = preg_replace(
+		'/"summary":"Mission statement\/service provision overview for this [^"]+"/',
+		'"summary":"E2E homepage intro text."',
+		$content,
+		1
+	) ?? $content;
+
+	$content = e2e_homepage_replace_optional_button(
+		$content,
+		'E2E Homepage Apply',
+		'https://example.com/e2e-homepage-apply'
+	);
+
+	return e2e_homepage_replace_optional_button(
+		$content,
+		'E2E Homepage Request Info',
+		'https://example.com/e2e-homepage-request-info'
+	);
+}
+
+/**
+ * Replace the next pattern Optional Button with a working Mayflower link.
+ *
+ * @param string $content     Block markup.
+ * @param string $button_text Link text.
+ * @param string $button_url  Link href.
+ * @return string
+ */
+function e2e_homepage_replace_optional_button(
+	string $content,
+	string $button_text,
+	string $button_url
+): string {
+	$attributes = wp_json_encode(
+		array(
+			'buttonText'   => $button_text,
+			'buttonLink'   => $button_url,
+			'isBootstrap5' => true,
+			'lock'         => array(
+				'move'   => false,
+				'remove' => false,
+			),
+		)
+	);
+	$replacement = '<!-- wp:mayflower-blocks/button ' . $attributes . ' -->' . "\n"
+		. '<div class="wp-block-mayflower-blocks-button"><a class="btn btn-primary" href="'
+		. esc_url( $button_url ) . '">' . esc_html( $button_text ) . '</a></div>' . "\n"
+		. '<!-- /wp:mayflower-blocks/button -->';
+
+	$optional_button = '#<!-- wp:mayflower-blocks/button \{"buttonText":"Optional Button",'
+		. '"isBootstrap5":true,"lock":\{"move":false,"remove":false\}\} -->\s*'
+		. '<div class="wp-block-mayflower-blocks-button"><a class="btn btn-primary   disabled" '
+		. 'aria-disabled="true">Optional Button</a></div>\s*'
+		. '<!-- /wp:mayflower-blocks/button -->#';
+
+	return preg_replace( $optional_button, $replacement, $content, 1 ) ?? $content;
 }

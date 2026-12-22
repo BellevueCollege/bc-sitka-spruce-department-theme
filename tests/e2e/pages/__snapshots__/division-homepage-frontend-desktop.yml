@@ -42,8 +42,11 @@
 - main:
   - img "E2E hero fixture image"
   - heading "Division Name" [level=1]
-  - paragraph: Mission statement/service provision overview for this Division. Curabitur fringilla sapien a mauris cursus efficitur. Quisque vel neque vitae tortor congue malesuada. Duis faucibus molestie lacus id gravida. Nunc sed lacus molestie, vel laoreet risus malesuada doler ipsum lorem sed nullam.
-  - text: Optional Button Optional Button
+  - paragraph: E2E homepage intro text.
+  - link "E2E Homepage Apply":
+    - /url: https://example.com/e2e-homepage-apply
+  - link "E2E Homepage Request Info":
+    - /url: https://example.com/e2e-homepage-request-info
   - article:
     - heading "Announcement Banner" [level=2]
     - paragraph: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Turpis magna aliquam in leo pretium viverra.

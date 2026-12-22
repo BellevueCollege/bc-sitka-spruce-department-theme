@@ -44,6 +44,9 @@ test.describe( 'Support homepage integration', () => {
 	test( 'shows hero, location sidebar, and testimonial image', async ( { page } ) => {
 		const main = page.locator( 'main, .site-content, #content' ).first();
 		await expect( main.locator( '.hero img' ).first() ).toBeVisible();
+		await expect( main.getByText( 'E2E homepage intro text.' ) ).toBeVisible();
+		await expect( main.getByRole( 'link', { name: 'E2E Homepage Apply' } ) ).toBeVisible();
+		await expect( main.getByRole( 'link', { name: 'E2E Homepage Request Info' } ) ).toBeVisible();
 		await expect( page.locator( '.location-and-hours' ) ).toBeVisible();
 		await expect( page.locator( '.testimonial-section img' ).first() ).toBeVisible();
 		await expect( page.getByText( 'E2E Testimonial Author' ) ).toBeVisible();

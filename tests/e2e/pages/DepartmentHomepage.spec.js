@@ -47,6 +47,9 @@ test.describe( 'Department homepage integration', () => {
 	test( 'shows hero image and location sidebar when enabled', async ( { page } ) => {
 		const main = page.locator( 'main, .site-content, #content' ).first();
 		await expect( main.locator( '.hero img' ).first() ).toBeVisible();
+		await expect( main.getByText( 'E2E homepage intro text.' ) ).toBeVisible();
+		await expect( main.getByRole( 'link', { name: 'E2E Homepage Apply' } ) ).toBeVisible();
+		await expect( main.getByRole( 'link', { name: 'E2E Homepage Request Info' } ) ).toBeVisible();
 		await expect( main.getByText( 'Located within:' ) ).toBeVisible();
 		await expect(
 			main.getByRole( 'link', { name: 'E2E Parent Division' } )
