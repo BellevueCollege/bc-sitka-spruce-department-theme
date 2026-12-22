@@ -13,7 +13,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/e2e-query-helpers.php';
+require_once WP_CONTENT_DIR . '/bc-e2e-library/php/bootstrap.php';
+
 require_once __DIR__ . '/e2e-seed-shared.php';
 
 $hero_attachment_id = e2e_import_hero_attachment();
@@ -22,64 +23,6 @@ $main_menu_name = 'E2E Main Menu';
 $cta_menu_name  = 'E2E CTA Menu';
 $page_title     = 'E2E Site Chrome';
 $site_title     = 'E2E Department Site';
-
-/**
- * Delete an existing nav menu by name.
- *
- * @param string $menu_name Menu name.
- */
-function e2e_delete_nav_menu_by_name( string $menu_name ): void {
-	$menu = wp_get_nav_menu_object( $menu_name );
-	if ( $menu ) {
-		wp_delete_nav_menu( $menu->term_id );
-	}
-}
-
-/**
- * Create a nav menu and return its term ID.
- *
- * @param string $menu_name Menu name.
- * @return int
- */
-function e2e_create_nav_menu( string $menu_name ): int {
-	$menu_id = wp_create_nav_menu( $menu_name );
-	if ( is_wp_error( $menu_id ) ) {
-		echo wp_json_encode( array( 'error' => $menu_id->get_error_message() ) );
-		exit( 1 );
-	}
-
-	return (int) $menu_id;
-}
-
-/**
- * Add a custom link to a nav menu.
- *
- * @param int    $menu_id Menu term ID.
- * @param string $title   Link title.
- * @param string $url     Link URL.
- * @param int    $parent  Parent menu item ID.
- * @return int Menu item ID.
- */
-function e2e_add_menu_link( int $menu_id, string $title, string $url, int $parent = 0 ): int {
-	$item_id = wp_update_nav_menu_item(
-		$menu_id,
-		0,
-		array(
-			'menu-item-title'  => $title,
-			'menu-item-url'    => $url,
-			'menu-item-status' => 'publish',
-			'menu-item-type'   => 'custom',
-			'menu-item-parent-id' => $parent,
-		)
-	);
-
-	if ( is_wp_error( $item_id ) ) {
-		echo wp_json_encode( array( 'error' => $item_id->get_error_message() ) );
-		exit( 1 );
-	}
-
-	return (int) $item_id;
-}
 
 // --- WordPress menus (header main nav, header CTA, footer main column) ---
 

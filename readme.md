@@ -213,7 +213,7 @@ Screenshot tests request one Chrome version on LambdaTest. Change it when Lambda
 
    ```bash
    npm run tunnel:e2e:start
-   node tests/e2e/scripts/print-lambdatest-chrome-version.mjs
+   npm run test:e2e:print-chrome-version
    ```
 
    Keep the major.minor segment (for example `154.0.6367.60` becomes `154.0`).
@@ -222,7 +222,7 @@ Screenshot tests request one Chrome version on LambdaTest. Change it when Lambda
 
    | Location | Field |
    |----------|--------|
-   | [`tests/e2e/helpers/lambdatest.js`](tests/e2e/helpers/lambdatest.js) | `DEFAULT_LAMBDATEST_CHROME_VERSION` |
+   | `bc-theme-layer-e2e-testing` LambdaTest connection helper | `DEFAULT_LAMBDATEST_CHROME_VERSION` |
    | [`.azuredevops/e2e-test-steps.yml`](.azuredevops/e2e-test-steps.yml) | `E2E_LAMBDATEST_CHROME_VERSION` on the visual step |
    | [`.azuredevops/e2e-visual-baseline-update-steps.yml`](.azuredevops/e2e-visual-baseline-update-steps.yml) | the same variable |
 
@@ -245,7 +245,7 @@ To re-run only the tests, queue the pipeline and select the **Test** stage.
 
 ### Writing new tests
 
-Specs live in `tests/e2e/` (`pages/`, `blocks/`, `layout/`). Shared helpers are in `tests/e2e/helpers/`. Sample content is in `tests/fixtures/`.
+Specs live in `tests/e2e/` (`pages/`, `blocks/`, `layout/`). Shared helpers import from `bc-theme-layer-e2e-testing`. Theme chrome helpers stay in `tests/e2e/helpers/`. Sample content is in `tests/fixtures/`. Runner behavior is documented in the library `docs/runner.md`.
 
 Tag a test `@visual` when it saves a screenshot, and `@aria` when it saves an accessibility snapshot. Tag `@viewport` only when the behavior changes by breakpoint. Block screenshot tests run on desktop. Page screenshot tests run on desktop, tablet, and mobile.
 
@@ -263,7 +263,7 @@ Set these in the shell that starts WordPress or runs tests. `E2E_STRICT_PLUGINS=
 | `E2E_STRICT_PLUGINS` | `1` on `npm run env:e2e:start` so WordPress uses release zips. Required before `test:e2e:visual:update` and `test:e2e:visual:match-ci` |
 | `E2E_WPENV_RUNNING` | You rarely set this. `1` means WordPress is already running, so Playwright must leave it alone. The everyday test commands set it |
 | `E2E_ALLOW_VISUAL_BASELINE_UPDATE` | You rarely set this. `1` allows screenshot files to be rewritten on your machine. `test:e2e:visual:update` sets it |
-| `E2E_LAMBDATEST_CHROME_VERSION` | You need a Chrome version other than `DEFAULT_LAMBDATEST_CHROME_VERSION` in [`tests/e2e/helpers/lambdatest.js`](tests/e2e/helpers/lambdatest.js) |
+| `E2E_LAMBDATEST_CHROME_VERSION` | You need a Chrome version other than the shared library `DEFAULT_LAMBDATEST_CHROME_VERSION` |
 | `E2E_LAMBDATEST_TUNNEL_AUTO` | `0` when the tunnel is already running and the visual run should leave it alone. `test:e2e:ci` sets this |
 | `E2E_LAMBDATEST_TUNNEL_NAME` | You need a tunnel name other than `e2e-tunnel-dev`. Azure uses `e2e-tunnel-ado-<BuildId>` |
 | `E2E_DEBUG` | `1` to log plugin downloads |
@@ -316,7 +316,7 @@ Use stop plus start when you only need a restart. Use destroy when the install i
 
 Then run the destroy-and-start commands from the broken-WordPress item above.
 
-**LambdaTest returns `422` and `Lifetime Minutes Exhausted for desktop-automation`.** The subscription is **Web Automation on Desktop — Linux**. Screenshot tests must ask for Linux Chrome. Windows, macOS, and Playwright's bundled `pw-chromium` draw from a different pool that has no minutes. Those settings are in [`tests/e2e/helpers/lambdatest.js`](tests/e2e/helpers/lambdatest.js). If they already say Linux Chrome, the Linux minutes are used up. Check the LambdaTest dashboard, and use `npm run test:e2e:visual:local` until they reset.
+**LambdaTest returns `422` and `Lifetime Minutes Exhausted for desktop-automation`.** The subscription is **Web Automation on Desktop — Linux**. Screenshot tests must ask for Linux Chrome. Windows, macOS, and Playwright's bundled `pw-chromium` draw from a different pool that has no minutes. Those settings are in the shared library LambdaTest connection helper. If they already say Linux Chrome, the Linux minutes are used up. Check the LambdaTest dashboard, and use `npm run test:e2e:visual:local` until they reset.
 
 **Screenshot tests show `503` or `dial tcp [::1]:8889`, or they hang while connecting to LambdaTest.** The tunnel cannot reach WordPress. Visual runs start the tunnel on their own, and an old tunnel container can still be holding the name. Restart it:
 

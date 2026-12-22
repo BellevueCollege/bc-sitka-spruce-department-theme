@@ -3,9 +3,8 @@ import {
 	expectFullPageScreenshot,
 	runAxeOnSelector,
 	visitIntegrationPage,
-} from '../helpers/page-integration.js';
-import { skipDuplicateBlockViewport } from '../helpers/viewports.js';
-import { seedIntegrationData, seedSiteChromeData } from '../helpers/wp-cli.js';
+} from 'bc-theme-layer-e2e-testing/page';
+import { seedIntegrationData, seedSiteChromeData } from 'bc-theme-layer-e2e-testing/wp-cli';
 
 let pageUrl;
 let introMatrix;
@@ -38,8 +37,7 @@ test.describe( 'Full width page integration', () => {
 		expect( results.violations ).toEqual( [] );
 	} );
 
-	test( 'frontend aria snapshot @aria', async ( { page }, testInfo ) => {
-		skipDuplicateBlockViewport( testInfo );
+	test( 'frontend aria snapshot @aria @desktop-only', async ( { page } ) => {
 		await expect( page.locator( 'body' ) ).toMatchAriaSnapshot( {
 			name: 'full-width-page-frontend.yml',
 		} );

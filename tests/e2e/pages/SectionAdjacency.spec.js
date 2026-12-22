@@ -3,9 +3,9 @@ import {
 	expectFullPageScreenshot,
 	prepareAdjacencyScreenshot,
 	visitIntegrationPage,
-} from '../helpers/page-integration.js';
-import { settleLocatorForScreenshot } from '../helpers/editor.js';
-import { seedIntegrationData, seedSiteChromeData } from '../helpers/wp-cli.js';
+} from 'bc-theme-layer-e2e-testing/page';
+import { settleLocatorForScreenshot } from 'bc-theme-layer-e2e-testing/editor';
+import { seedIntegrationData, seedSiteChromeData } from 'bc-theme-layer-e2e-testing/wp-cli';
 
 /** High-risk scenarios that get desktop @visual baselines. */
 const VISUAL_SCENARIOS = [
@@ -171,16 +171,9 @@ test.describe( 'Section adjacency integration', () => {
 	} );
 
 	for ( const scenarioId of VISUAL_SCENARIOS ) {
-		test( `scenario ${ scenarioId } snapshot @visual`, async ( {
+		test( `scenario ${ scenarioId } snapshot @visual @desktop-only`, async ( {
 			page,
-		}, testInfo ) => {
-			if ( testInfo.project.name !== 'desktop' ) {
-				testInfo.skip(
-					true,
-					'Per-scenario adjacency visuals are desktop-only; full-page covers tablet/mobile.'
-				);
-			}
-
+		} ) => {
 			await prepareAdjacencyScreenshot( page );
 			const scenario = page.locator( `#e2e-adj-scenario-${ scenarioId }` );
 			await expect( scenario ).toBeAttached();

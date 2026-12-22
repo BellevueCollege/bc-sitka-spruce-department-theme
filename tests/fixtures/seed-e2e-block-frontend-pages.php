@@ -11,57 +11,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/e2e-query-helpers.php';
+require_once WP_CONTENT_DIR . '/bc-e2e-library/php/bootstrap.php';
 
-/**
- * @param string               $variant_key Variant key from the seed request.
- * @param string               $block_name  Block name.
- * @param array<string, mixed> $attributes  Block attributes.
- * @return array{pageUrl: string}
- */
-function e2e_publish_block_frontend_page(
-	string $variant_key,
-	string $block_name,
-	array $attributes
-): array {
-	$page_title = 'E2E Block Frontend — ' . $block_name . ' — ' . $variant_key;
-
-	$existing = e2e_get_post_by_title( $page_title, 'page' );
-	if ( $existing ) {
-		wp_delete_post( $existing->ID, true );
-	}
-
-	$block = array(
-		'blockName'    => $block_name,
-		'attrs'        => $attributes,
-		'innerBlocks'  => array(),
-		'innerHTML'    => '',
-		'innerContent' => array(),
-	);
-
-	$page_id = wp_insert_post(
-		array(
-			'post_title'   => $page_title,
-			'post_status'  => 'publish',
-			'post_type'    => 'page',
-			'post_content' => serialize_block( $block ),
-		),
-		true
-	);
-
-	if ( is_wp_error( $page_id ) ) {
-		echo wp_json_encode(
-			array(
-				'error' => $page_id->get_error_message(),
-			)
-		);
-		exit( 1 );
-	}
-
-	return array(
-		'pageUrl' => (string) get_permalink( $page_id ),
-	);
-}
 
 $theme_slug   = 'bc-sitka-spruce-department-theme';
 $request_path = WP_CONTENT_DIR . "/themes/{$theme_slug}/tests/fixtures/.e2e-block-seed-request.json";

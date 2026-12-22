@@ -9,7 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/e2e-query-helpers.php';
+require_once WP_CONTENT_DIR . '/bc-e2e-library/php/bootstrap.php';
+
 require_once ABSPATH . 'wp-admin/includes/image.php';
 require_once ABSPATH . 'wp-admin/includes/file.php';
 require_once ABSPATH . 'wp-admin/includes/media.php';
@@ -111,6 +112,11 @@ if ( $horizontal_attachment_id <= 0 ) {
 	exit( 1 );
 }
 
+if ( $vertical_attachment_id <= 0 ) {
+	echo wp_json_encode( array( 'error' => 'Failed to import vertical fixture image.' ) );
+	exit( 1 );
+}
+
 $post_ids = array();
 // Fixed dates keep blog index aria snapshots stable across CI runners and time zones.
 $dates    = array(
@@ -162,9 +168,7 @@ update_field( 'featured_media_type', 'image_horizontal', $post_ids['E2E List Pos
 update_field( 'featured_image_horizontal', $horizontal_attachment_id, $post_ids['E2E List Post 1'] );
 
 update_field( 'featured_media_type', 'image_vertical', $post_ids['E2E List Post 2'] );
-if ( $vertical_attachment_id > 0 ) {
-	update_field( 'featured_image_vertical', $vertical_attachment_id, $post_ids['E2E List Post 2'] );
-}
+update_field( 'featured_image_vertical', $vertical_attachment_id, $post_ids['E2E List Post 2'] );
 
 update_field( 'featured_media_type', 'video', $post_ids['E2E List Post 3'] );
 update_field( 'featured_image_horizontal', $horizontal_attachment_id, $post_ids['E2E List Post 3'] );

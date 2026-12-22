@@ -24,6 +24,17 @@ steps:
       GITHUB_PAT: $(GITHUB_PAT)
       ACF_DOWNLOAD_URL: $(ACF_DOWNLOAD_URL)
 
+  - script: npm run env:e2e:verify
+    displayName: Verify e2e stack
+    env:
+      CI: 'true'
+      E2E_STRICT_PLUGINS: '1'
+      GITHUB_PAT: $(GITHUB_PAT)
+      ACF_DOWNLOAD_URL: $(ACF_DOWNLOAD_URL)
+
+  - script: npm run test:e2e:verify-viewport-tags
+    displayName: Verify Playwright viewport tags
+
   - script: npm run tunnel:e2e:start:detached
     displayName: Start LambdaTest tunnel without waiting
     env:
@@ -50,7 +61,7 @@ steps:
       GITHUB_PAT: $(GITHUB_PAT)
       ACF_DOWNLOAD_URL: $(ACF_DOWNLOAD_URL)
 
-  - script: node tests/e2e/scripts/lambdatest-tunnel.mjs wait
+  - script: bc-e2e tunnel-wait
     displayName: Wait for LambdaTest tunnel
     retryCountOnTaskFailure: 2
     env:
@@ -80,7 +91,7 @@ steps:
     displayName: Stop wp-env e2e WordPress
     condition: always()
 
-  - script: node tests/e2e/scripts/rank-junit-durations.mjs artifacts/junit/functional-junit.xml artifacts/junit/visual-junit.xml
+  - script: bc-e2e rank-junit artifacts/junit/functional-junit.xml artifacts/junit/visual-junit.xml
     displayName: Rank slowest e2e tests
     condition: always()
 

@@ -3,8 +3,7 @@ import {
 	expectFullPageScreenshot,
 	runAxeOnSelector,
 	visitIntegrationPage,
-} from '../helpers/page-integration.js';
-import { skipDuplicateBlockViewport } from '../helpers/viewports.js';
+} from 'bc-theme-layer-e2e-testing/page';
 import {
 	seedChromeVariant,
 	seedIntegrationData,
@@ -109,8 +108,7 @@ test.describe( 'Blog templates integration', () => {
 		await expect( page.getByRole( 'link', { name: '425-564-0001' } ) ).toBeVisible();
 	} );
 
-	test( 'frontend aria snapshot @aria', async ( { page }, testInfo ) => {
-		skipDuplicateBlockViewport( testInfo );
+	test( 'frontend aria snapshot @aria @desktop-only', async ( { page } ) => {
 		await visitIntegrationPage( page, blogIndexUrl );
 		await expect( page.locator( 'body' ) ).toMatchAriaSnapshot( {
 			name: 'blog-index-frontend.yml',

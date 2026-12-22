@@ -3,8 +3,7 @@ import {
 	expectFullPageScreenshot,
 	runAxeOnSelector,
 	visitIntegrationPage,
-} from '../helpers/page-integration.js';
-import { skipDuplicateBlockViewport } from '../helpers/viewports.js';
+} from 'bc-theme-layer-e2e-testing/page';
 import {
 	applyLocationAndHours,
 	seedIntegrationData,
@@ -43,8 +42,7 @@ test.describe( 'Single profile integration', () => {
 		await expect( page.getByRole( 'heading', { name: 'In the News' } ) ).toBeVisible();
 	} );
 
-	test( 'frontend aria snapshot @aria', async ( { page }, testInfo ) => {
-		skipDuplicateBlockViewport( testInfo );
+	test( 'frontend aria snapshot @aria @desktop-only', async ( { page } ) => {
 		await expect( page.locator( 'body' ) ).toMatchAriaSnapshot( {
 			name: 'single-profile-frontend.yml',
 		} );

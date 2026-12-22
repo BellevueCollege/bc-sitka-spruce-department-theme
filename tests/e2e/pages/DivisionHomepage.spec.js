@@ -3,8 +3,7 @@ import {
 	expectFullPageScreenshot,
 	runAxeOnSelector,
 	visitIntegrationPage,
-} from '../helpers/page-integration.js';
-import { skipDuplicateBlockViewport } from '../helpers/viewports.js';
+} from 'bc-theme-layer-e2e-testing/page';
 import {
 	applyHomepageVariant,
 	applyLocationAndHours,
@@ -82,8 +81,7 @@ test.describe( 'Division homepage integration', () => {
 		}
 	} );
 
-	test( 'frontend aria snapshot @aria', async ( { page }, testInfo ) => {
-		skipDuplicateBlockViewport( testInfo );
+	test( 'frontend aria snapshot @aria @desktop-only', async ( { page } ) => {
 		await visitIntegrationPage( page, applyHomepageVariant( 'div' ).pageUrl );
 		await expect( page.locator( 'body' ) ).toMatchAriaSnapshot( {
 			name: 'division-homepage-frontend.yml',

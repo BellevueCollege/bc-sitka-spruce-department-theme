@@ -4,9 +4,8 @@ import {
 	expectFullPageScreenshot,
 	runAxeOnSelector,
 	visitIntegrationPage,
-} from '../helpers/page-integration.js';
-import { settleLocatorForScreenshot } from '../helpers/editor.js';
-import { skipDuplicateBlockViewport } from '../helpers/viewports.js';
+} from 'bc-theme-layer-e2e-testing/page';
+import { settleLocatorForScreenshot } from 'bc-theme-layer-e2e-testing/editor';
 import {
 	seedChromeVariant,
 	seedIntegrationData,
@@ -93,11 +92,7 @@ test.describe( 'Flexible page integration', () => {
 		).toBeVisible();
 	} );
 
-	test( 'opens tabcordion section below the tab breakpoint @viewport', async ( { page }, testInfo ) => {
-		if ( testInfo.project.name === 'desktop' ) {
-			testInfo.skip( true, 'Accordion behavior is validated on tablet and mobile.' );
-		}
-
+	test( 'opens tabcordion section below the tab breakpoint @viewport @narrow-only', async ( { page } ) => {
 		const accordionButton = page.locator( '#e2e-tab-two-acc-header button' );
 
 		await clickTabcordionControl( accordionButton );
@@ -106,8 +101,7 @@ test.describe( 'Flexible page integration', () => {
 		await expect( page.getByText( 'E2E tab panel two content.' ) ).toBeVisible();
 	} );
 
-	test( 'frontend aria snapshot @aria', async ( { page }, testInfo ) => {
-		skipDuplicateBlockViewport( testInfo );
+	test( 'frontend aria snapshot @aria @desktop-only', async ( { page } ) => {
 		await expect( page.locator( '.narrow-content' ) ).toMatchAriaSnapshot( {
 			name: 'flexible-page-frontend.yml',
 		} );
@@ -123,8 +117,6 @@ test.describe( 'Flexible page integration', () => {
 	} );
 
 	test( 'tabs section snapshot @visual', async ( { page }, testInfo ) => {
-		skipDuplicateBlockViewport( testInfo );
-
 		if ( testInfo.project.name !== 'desktop' ) {
 			await clickTabcordionControl(
 				page.getByRole( 'button', { name: 'E2E Tab One' } )
@@ -141,8 +133,7 @@ test.describe( 'Flexible page integration', () => {
 		} );
 	} );
 
-	test( 'narrow content snapshot @visual', async ( { page }, testInfo ) => {
-		skipDuplicateBlockViewport( testInfo );
+	test( 'narrow content snapshot @visual', async ( { page } ) => {
 		const narrowContent = page.locator( '.narrow-content' );
 		await expect( narrowContent ).toBeVisible();
 		await settleLocatorForScreenshot( narrowContent );
@@ -152,8 +143,7 @@ test.describe( 'Flexible page integration', () => {
 		);
 	} );
 
-	test( 'mayflower row snapshot @visual', async ( { page }, testInfo ) => {
-		skipDuplicateBlockViewport( testInfo );
+	test( 'mayflower row snapshot @visual', async ( { page } ) => {
 		const row = page.locator( '.wp-block-mayflower-blocks-row' ).first();
 		await expect( row ).toBeVisible();
 		await settleLocatorForScreenshot( row );
@@ -162,8 +152,7 @@ test.describe( 'Flexible page integration', () => {
 		} );
 	} );
 
-	test( 'mayflower panel snapshot @visual', async ( { page }, testInfo ) => {
-		skipDuplicateBlockViewport( testInfo );
+	test( 'mayflower panel snapshot @visual', async ( { page } ) => {
 		const panel = page.locator( '.wp-block-mayflower-blocks-panel' ).first();
 		await expect( panel ).toBeVisible();
 		await settleLocatorForScreenshot( panel );

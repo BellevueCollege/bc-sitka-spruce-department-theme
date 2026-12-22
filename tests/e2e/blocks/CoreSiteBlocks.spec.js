@@ -1,6 +1,5 @@
 import { test, expect } from '../fixtures/test.js';
-import { prepareEditorPage } from '../helpers/editor.js';
-import { skipDuplicateBlockViewport } from '../helpers/viewports.js';
+import { prepareEditorPage } from 'bc-theme-layer-e2e-testing/editor';
 
 const CORE_SITE_BLOCKS = [
 	'bc-sitka-spruce/degrees-certificates-section',
@@ -11,9 +10,8 @@ const CORE_SITE_BLOCKS = [
 	'bc-sitka-spruce/template-program-info',
 ];
 
-test.describe( 'Core-site blocks (editor load only)', () => {
-	test.beforeEach( async ( { admin, editor, page }, testInfo ) => {
-		skipDuplicateBlockViewport( testInfo );
+test.describe( 'Core-site blocks (editor load only) @desktop-only', () => {
+	test.beforeEach( async ( { admin, editor, page } ) => {
 		await prepareEditorPage( { admin, editor, page } );
 	} );
 

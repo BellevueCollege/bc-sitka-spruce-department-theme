@@ -7,9 +7,8 @@ import {
 	prepareEditorPage,
 	settleLocatorForScreenshot,
 	visitPublishedFrontend,
-} from '../helpers/editor.js';
-import { skipDuplicateBlockViewport } from '../helpers/viewports.js';
-import { seedBlockFrontendPages, uploadTestImage } from '../helpers/wp-cli.js';
+} from 'bc-theme-layer-e2e-testing/editor';
+import { seedBlockFrontendPages, uploadTestImage } from 'bc-theme-layer-e2e-testing/wp-cli';
 
 const BLOCK_NAME = 'bc-sitka-spruce/announcement-banner';
 
@@ -96,9 +95,8 @@ test.describe( 'Announcement Banner Block', () => {
 		} );
 	} );
 
-	test.describe( 'Editor', () => {
-		test.beforeEach( async ( { admin, editor, page }, testInfo ) => {
-			skipDuplicateBlockViewport( testInfo );
+	test.describe( 'Editor @desktop-only', () => {
+		test.beforeEach( async ( { admin, editor, page } ) => {
 			await prepareEditorPage( { admin, editor, page } );
 		} );
 
