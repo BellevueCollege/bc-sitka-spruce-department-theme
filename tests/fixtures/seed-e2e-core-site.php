@@ -303,7 +303,7 @@ foreach ( $differentiator_definitions as $index => $definition ) {
 	);
 }
 
-$program_type_id = e2e_ensure_term( 'program_type', 'E2E Program Type' );
+$program_type_id = e2e_ensure_term( 'program_type', 'E2E Professional/Technical Degree' );
 $degree_term_id    = e2e_ensure_term( 'degree', 'E2E Degree' );
 
 $core_program_id = e2e_upsert_post(

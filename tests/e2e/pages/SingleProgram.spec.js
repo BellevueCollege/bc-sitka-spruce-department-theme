@@ -35,6 +35,7 @@ test.describe( 'Single program integration', () => {
 
 	test( 'shows enriched program body sections from seed', async ( { page } ) => {
 		await expect( page.getByText( 'E2E core program overview.' ) ).toBeVisible();
+		await expect( page.getByText( 'E2E Professional/Technical Degree' ).first() ).toBeVisible();
 		await expect( page.getByRole( 'heading', { name: 'Learning Areas' } ) ).toBeVisible();
 		await expect( page.getByText( 'E2E learning list item one.' ) ).toBeVisible();
 		await expect( page.getByRole( 'heading', { name: 'Program Highlights' } ) ).toBeVisible();
@@ -65,6 +66,7 @@ test.describe( 'Single program integration', () => {
 		} );
 		await expect( betaProgramCard ).toBeVisible();
 		await expect( betaProgramCard ).toContainText( 'E2E BC Pathway' );
+		await expect( betaProgramCard ).toContainText( 'E2E Professional/Technical Degree' );
 		await expect( main.getByText( 'E2E Degree' ).first() ).toBeVisible();
 		await expect( main.getByText( '2 years' ).first() ).toBeVisible();
 		await expect( main.getByRole( 'link', { name: /Ada Lovelace/i } ).first() ).toBeVisible();

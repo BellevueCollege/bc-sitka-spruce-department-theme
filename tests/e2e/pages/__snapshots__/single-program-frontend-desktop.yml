@@ -56,7 +56,7 @@
     - listitem: E2E learning list item two.
   - complementary:
     - term: Program Type
-    - definition: E2E Program Type
+    - definition: E2E Professional/Technical Degree
     - term: Degree
     - definition: E2E Degree
     - term: Duration
@@ -152,7 +152,7 @@
       - link "E2E Beta":
         - /url: http://127.0.0.1:8889/e2e-dept/program/e2e-program-beta/
     - paragraph:
-      - strong: E2E Program Type
+      - strong: E2E Professional/Technical Degree
     - paragraph: E2E secondary core program overview.
 - complementary:
   - heading "E2E Degree Support" [level=2]
