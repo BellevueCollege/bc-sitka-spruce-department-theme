@@ -360,6 +360,29 @@ export function applyHomepageVariant( variant ) {
 }
 
 /**
+ * Point the front page at latest posts and set or clear post_homepage_intro.
+ * Requires seedPostsFeatureData() first for enable_posts and post fixtures.
+ *
+ * @param {boolean} withIntro Whether to seed intro heading and body.
+ * @return {{ homeUrl: string, introHeading: string, introBody: string }}
+ */
+export function applyPostsAsFrontPage( withIntro ) {
+	const result = runE2eCli(
+		`wp eval "require '${ THEME_PATH }/tests/fixtures/e2e-front-page-posts.php'; echo wp_json_encode( e2e_apply_posts_as_front_page( ${ withIntro ? 'true' : 'false' } ) );"`
+	);
+	return JSON.parse( result );
+}
+
+/**
+ * Restore Reading Settings to a static front page (keeps page_on_front).
+ */
+export function restoreStaticFrontPage() {
+	runE2eCli(
+		`wp eval "require '${ THEME_PATH }/tests/fixtures/e2e-front-page-posts.php'; e2e_restore_static_front_page(); echo wp_json_encode( array( 'show_on_front' => get_option( 'show_on_front' ) ) );"`
+	);
+}
+
+/**
  * Toggle location and hours site options for homepage integration tests.
  *
  * @param {boolean} enabled Whether the location card is shown.

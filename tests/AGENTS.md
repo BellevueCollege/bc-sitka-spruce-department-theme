@@ -207,6 +207,7 @@ These blocks read main-site CPTs via `switch_to_blog()` / `network_site_url()` R
 - [`tests/fixtures/seed-e2e-core-site.php`](../fixtures/seed-e2e-core-site.php) — main-site CPTs (`seedCoreSiteData()` / wp-env `afterStart`).
 - [`tests/fixtures/seed-e2e-integration.php`](../fixtures/seed-e2e-integration.php) — subsite pages/CPTs for `pages/*.spec.js` (via `seedIntegrationData()` in `wp-cli.js`, which ensures core seed first).
 - [`tests/fixtures/e2e-homepage-variant.php`](../fixtures/e2e-homepage-variant.php) — sets `site_type` and static front page per homepage spec.
+- [`tests/fixtures/e2e-front-page-posts.php`](../fixtures/e2e-front-page-posts.php) — `applyPostsAsFrontPage()` / `restoreStaticFrontPage()` for Reading Settings = latest posts + ACF `post_homepage_intro` only. Posts and `options_enable_posts` still come from `seedPostsFeatureData()` ([`FrontPagePosts.spec.js`](e2e/pages/FrontPagePosts.spec.js)). Blog index stays on `page_for_posts` / [`Blog.spec.js`](e2e/pages/Blog.spec.js).
 - [`tests/fixtures/seed-chrome-variants.php`](../fixtures/seed-chrome-variants.php) — ACF chrome states for extended header/footer tests.
 - [`seed-site-chrome.php`](../fixtures/seed-site-chrome.php) also seeds **`degree_sock`** site options so `single-program.php` renders the degree sock instead of the unconfigured error state.
 

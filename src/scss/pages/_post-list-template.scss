@@ -27,7 +27,18 @@
 	}
 
 	.filter-form-block {
+		--bs-accordion-btn-bg: #{ get_color( $utility-colors, 'gray--xlight' ) };
+		--bs-accordion-btn-color: var( --black );
+		--bs-accordion-active-bg: #{ get_color( $utility-colors, 'gray--xlight' ) };
+		--bs-accordion-btn-icon: #{ escape-svg(  accordion-icon-open($accordion-icon-active-color) ) };
+		--bs-accordion-border-color: none;
+
 		background-color: get_color( $utility-colors, 'gray--xlight' );
+
+		.accordion-item {
+			background-color: transparent;
+			border: none;
+		}
 
 		.filter-icon {
 			color: get_color( $brand-colors, 'bc-fountain-blue' );

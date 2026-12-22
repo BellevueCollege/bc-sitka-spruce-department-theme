@@ -1,0 +1,41 @@
+{# Note: This template is used for the Blog Home, which is the page that lists all blog posts.#}
+{# For the site homepage, see `views/content/front-page.twig` #}
+{% extends '@views/system/wrapper.twig' %}
+
+{% block content %}
+<div class="homepage-intro-posts">
+	<div class="container-xl post-list-page">
+		<h1 class="visually-hidden">{{ page_heading }}</h1>
+		<div class="row">
+			<div class="col-lg-4">
+				{% if homepage_intro_title or homepage_intro_text %}
+					<div class="homepage-intro-card rounded p-3 mb-3">
+						{% if homepage_intro_title %}<h2 class="card-title-small">{{ homepage_intro_title }}</h2>{% endif %}
+						{% if homepage_intro_text %}<p>{{ homepage_intro_text }}</p>{% endif %}
+					</div>
+				{% endif %}
+				{% include '@stories/post-filter-sidebar/post-filter-sidebar.twig' %}
+			</div>
+			<div class="col-lg-8">
+				{% if page_heading %}
+					<h2 class="visually-hidden">{{ post_list_heading }}</h2>
+				{% endif %}
+				{% if posts is not empty %}
+					{% for post in posts %}
+						{% include '@views/content/subcomponents/post-list-element.twig' with {
+							postHeadingLevel: 'h3'
+						} %}
+					{% endfor %}
+				{% endif %}
+
+				{% if posts.pagination.pages %}
+					{% include '@views/listings/view-pagination.twig' with {
+						pagination_view_id: 'sitka-pagination-post-listing',
+						pagination: posts.pagination
+					} %}
+				{% endif %}
+				</div>
+			</div>
+		</div>
+	</div>
+{% endblock %}
