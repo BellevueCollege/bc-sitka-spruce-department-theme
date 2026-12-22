@@ -23,7 +23,7 @@ $category_name          = 'E2E Posts Feature';
 $secondary_category_name = 'E2E Blog Secondary';
 
 // Required for register_blocks() to include posts-feature.
-update_option( 'options_enable_posts', 1 );
+update_field( 'enable_posts', 1, 'option' );
 update_option( 'posts_per_page', E2E_POSTS_PER_PAGE );
 
 $post_titles = array(

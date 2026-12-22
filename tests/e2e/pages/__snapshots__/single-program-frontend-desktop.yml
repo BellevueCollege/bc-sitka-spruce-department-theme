@@ -40,6 +40,12 @@
         - link "Search":
           - /url: "#"
 - main:
+  - navigation "Breadcrumbs":
+    - list:
+      - listitem:
+        - link "E2E Flexible Parent":
+          - /url: http://127.0.0.1:8889/e2e-dept/e2e-flexible-parent/
+      - listitem: E2E Program Alpha
   - heading "E2E Program Alpha" [level=1]
   - text: E2E core program overview.
   - heading "Learning Areas" [level=2]
@@ -147,6 +153,9 @@
   - paragraph:
     - link "Apply":
       - /url: https://example.com/apply
+  - paragraph:
+    - link "E2E Admissions Details":
+      - /url: https://example.com/e2e-admissions-details
   - img "E2E hero fixture image"
   - heading "E2E Admissions Contact" [level=3]
   - paragraph: E2E admissions contact description.

@@ -152,6 +152,17 @@ update_field(
 	),
 	'option'
 );
+update_field(
+	'parent_division',
+	array(
+		'title'  => 'E2E Parent Division',
+		'url'    => 'https://example.com/e2e-parent-division',
+		'target' => '',
+	),
+	'option'
+);
+update_field( 'contact_page_url', 'https://example.com/e2e-contact', 'option' );
+update_field( 'ga_id', '', 'option' );
 // Hide location card so sock snapshots stay stable without a location image.
 update_field( 'display_location_card', 0, 'option' );
 e2e_seed_degree_sock_site_options( $hero_attachment_id );

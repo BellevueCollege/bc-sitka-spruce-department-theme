@@ -23,6 +23,14 @@ test.describe( 'Single program integration', () => {
 	test( 'renders program template without fatal errors', async ( { page } ) => {
 		await expect( page.locator( 'body' ) ).not.toContainText( 'fatal error' );
 		await expect( page.locator( 'main, .site-content, #content' ).first() ).toBeVisible();
+		await expect(
+			page.getByRole( 'navigation', { name: 'Breadcrumbs' } ).getByRole( 'link', {
+				name: 'E2E Flexible Parent',
+			} )
+		).toBeVisible();
+		await expect(
+			page.getByRole( 'link', { name: 'E2E Admissions Details' } )
+		).toBeVisible();
 	} );
 
 	test( 'shows enriched program body sections from seed', async ( { page } ) => {

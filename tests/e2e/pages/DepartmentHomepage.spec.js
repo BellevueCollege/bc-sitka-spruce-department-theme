@@ -47,8 +47,17 @@ test.describe( 'Department homepage integration', () => {
 	test( 'shows hero image and location sidebar when enabled', async ( { page } ) => {
 		const main = page.locator( 'main, .site-content, #content' ).first();
 		await expect( main.locator( '.hero img' ).first() ).toBeVisible();
+		await expect( main.getByText( 'Located within:' ) ).toBeVisible();
+		await expect(
+			main.getByRole( 'link', { name: 'E2E Parent Division' } )
+		).toBeVisible();
 		await expect( page.locator( '.location-and-hours' ) ).toBeVisible();
 		await expect( page.locator( '.location-and-hours' ).getByText( /E2E Location/ ) ).toBeVisible();
+		await expect(
+			page.locator( '.location-and-hours' ).getByRole( 'link', {
+				name: 'Contact Information',
+			} )
+		).toBeVisible();
 	} );
 
 	test( 'no-hero sibling page omits hero image', async ( { page } ) => {

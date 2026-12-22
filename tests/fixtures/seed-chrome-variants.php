@@ -26,6 +26,7 @@ function e2e_apply_chrome_variant( string $variant ): void {
 	update_field( 'footer_contact_method', 'phone', 'option' );
 	update_field( 'phone', '425-564-1000', 'option' );
 	update_field( 'footer_email', '', 'option' );
+	update_field( 'ga_id', '', 'option' );
 	// Sock is opt-in. Clear it so a previous sock variant cannot leak into later specs.
 	update_field(
 		'standard_sock',
@@ -48,6 +49,15 @@ function e2e_apply_chrome_variant( string $variant ): void {
 					array(
 						'headline'        => 'E2E Sock CTA',
 						'additional_text' => 'E2E sock supporting text.',
+						'buttons'         => array(
+							array(
+								'button' => array(
+									'title'  => 'E2E Sock Button',
+									'url'    => 'https://example.com/e2e-sock-button',
+									'target' => '',
+								),
+							),
+						),
 					),
 				),
 			),

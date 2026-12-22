@@ -160,6 +160,7 @@ $flexible_parent_id = e2e_upsert_post(
 		'post_content' => '<!-- wp:paragraph --><p>E2E parent page intro.</p><!-- /wp:paragraph -->',
 	)
 );
+update_field( 'program_parent', $flexible_parent_id, 'option' );
 
 $flexible_page_content = e2e_flexible_page_block_markup( $tablepress_id );
 

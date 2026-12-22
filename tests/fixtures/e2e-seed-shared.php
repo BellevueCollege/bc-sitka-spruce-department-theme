@@ -110,6 +110,11 @@ function e2e_seed_degree_sock_site_options( int $hero_attachment_id ): void {
 						'url'    => 'https://example.com/apply',
 						'target' => '',
 					),
+					'link'        => array(
+						'title'  => 'E2E Admissions Details',
+						'url'    => 'https://example.com/e2e-admissions-details',
+						'target' => '',
+					),
 				),
 			),
 			'admissions_contact' => array(

@@ -213,6 +213,9 @@ test.describe( 'Header and Footer', () => {
 			const chrome = seedChromeVariant( 'sock' );
 			await page.goto( normalizeE2eUrlForPlaywright( chrome.pageUrl ) );
 			await expect( page.getByText( 'E2E Sock CTA' ) ).toBeVisible();
+			await expect(
+				page.getByRole( 'link', { name: 'E2E Sock Button' } )
+			).toBeVisible();
 			await expect( page.getByText( '123 Test Street' ) ).toBeVisible();
 		} );
 

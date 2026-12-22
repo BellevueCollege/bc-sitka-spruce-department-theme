@@ -42,6 +42,10 @@
 - main:
   - img "E2E hero fixture image"
   - heading "Department Homepage" [level=1]
+  - paragraph:
+    - text: "Located within:"
+    - link "E2E Parent Division":
+      - /url: https://example.com/e2e-parent-division
   - paragraph: Mission statement/service provision overview for this department. Curabitur fringilla sapien a mauris cursus efficitur. Quisque vel neque vitae tortor congue malesuada. Duis faucibus molestie lacus id gravida. Nunc sed lacus molestie, vel laoreet risus malesuada doler ipsum lorem sed nullam.
   - text: Optional Button Optional Button
   - complementary:
@@ -50,6 +54,8 @@
     - paragraph: /E2E Location \d+ Test Street/
     - heading "Hours" [level=2]
     - paragraph: "/Monday–Friday: 9 a[\\d,.]+[bkmBKM]+\\.–5 p[\\d,.]+[bkmBKM]+\\./"
+    - link "Contact Information":
+      - /url: https://example.com/e2e-contact
   - heading "Why [X] at Bellevue College" [level=2]
   - paragraph: Maecenas mattis pretium imperdiet. Morbi id lobortis mauris, vitae volutpat dui. Nullam vehicula metus in massa.
   - complementary:
@@ -273,6 +279,8 @@
   - img "E2E hero fixture image"
   - heading "Hours" [level=2]
   - paragraph: "/Monday–Friday: 9 a[\\d,.]+[bkmBKM]+\\.–5 p[\\d,.]+[bkmBKM]+\\./"
+  - link "Contact Information":
+    - /url: https://example.com/e2e-contact
   - heading "For questions about this site, contact our site manager" [level=2]
   - paragraph:
     - strong: E2E Manager
