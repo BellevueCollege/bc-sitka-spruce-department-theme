@@ -37,7 +37,7 @@ function e2e_apply_chrome_variant( string $variant ): void {
 
 	if ( $variant === 'notice' ) {
 		update_field( 'display_notice', 1, 'option' );
-		update_field( 'sitewide_notice_text', 'E2E sitewide notice message.', 'option' );
+		update_field( 'sitewide_notice_text', e2e_wysiwyg_plain_text( 'E2E sitewide notice message.' ), 'option' );
 	}
 
 	if ( $variant === 'sock' ) {

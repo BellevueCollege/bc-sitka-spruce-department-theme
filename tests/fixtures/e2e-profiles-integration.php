@@ -37,8 +37,8 @@ function e2e_seed_profile_demographics( int $post_id, array $overrides = array()
 		'email'              => 'e2e.profile@example.com',
 		'phone_number'       => '425-564-0001',
 		'languages_spoken'   => 'English, French',
-		'office_location'    => 'E2E Office Building, Room 101',
-		'office_hours'       => 'Monday–Friday, 9:00 a.m.–5:00 p.m.',
+		'office_location'    => e2e_wysiwyg_plain_text( 'E2E Office Building, Room 101' ),
+		'office_hours'       => e2e_wysiwyg_plain_text( 'Monday–Friday, 9:00 a.m.–5:00 p.m.' ),
 		'gender_pronouns'    => 'she/her',
 		// single-profile.php reads get_field( 'dept-office' ); ACF name is also seeded below.
 		'dept-office'        => array(),

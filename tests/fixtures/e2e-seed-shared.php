@@ -15,6 +15,28 @@ const E2E_THEME_SLUG = 'bc-sitka-spruce-department-theme';
 require_once __DIR__ . '/e2e-query-helpers.php';
 
 /**
+ * Wrap plain text in a `<p>` for ACF WYSIWYG fields written with update_field().
+ *
+ * Use only with update_field() (post meta or options). Leave Gutenberg block
+ * attribute values as plain text — HTML tags in block JSON do not round-trip
+ * through post save, so seeded tags show up as visible characters on the page.
+ *
+ * @param string $text Plain text or existing HTML.
+ * @return string
+ */
+function e2e_wysiwyg_plain_text( string $text ): string {
+	if ( $text === '' ) {
+		return '';
+	}
+
+	if ( preg_match( '/<\/?[a-z]/i', $text ) === 1 ) {
+		return $text;
+	}
+
+	return '<p>' . esc_html( $text ) . '</p>';
+}
+
+/**
  * Absolute path to a file under this theme directory in wp-content/themes.
  *
  * @param string $relative_path Path relative to the theme root.
@@ -373,8 +395,8 @@ function e2e_apply_location_and_hours( bool $enabled, int $location_image_id = 0
 		return;
 	}
 
-	update_field( 'location', 'E2E Location<br>123 Test Street', 'option' );
-	update_field( 'hours', 'Monday–Friday: 9 a.m.–5 p.m.', 'option' );
+	update_field( 'location', '<p>E2E Location<br>123 Test Street</p>', 'option' );
+	update_field( 'hours', e2e_wysiwyg_plain_text( 'Monday–Friday: 9 a.m.–5 p.m.' ), 'option' );
 
 	if ( $location_image_id > 0 ) {
 		update_field( 'location_image', e2e_acf_image_value( $location_image_id ), 'option' );
