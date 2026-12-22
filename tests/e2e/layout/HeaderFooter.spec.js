@@ -252,6 +252,15 @@ test.describe( 'Header and Footer', () => {
 				SCREENSHOT_OPTIONS
 			);
 		} );
+
+		test( 'loads the GA gtag script when ga_id is set', async ( { page } ) => {
+			await page.route( /googletagmanager\.com/, ( route ) => route.abort() );
+			const chrome = seedChromeVariant( 'ga' );
+			await page.goto( normalizeE2eUrlForPlaywright( chrome.pageUrl ) );
+			await expect(
+				page.locator( 'script[src*="googletagmanager.com/gtag/js"]' )
+			).toHaveAttribute( 'src', /G-E2ESITKA/ );
+		} );
 	} );
 
 	test.describe( 'Accessibility', () => {

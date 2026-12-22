@@ -13,7 +13,7 @@ require_once __DIR__ . '/e2e-query-helpers.php';
 require_once __DIR__ . '/e2e-seed-shared.php';
 
 /**
- * @param string $variant default|notice|sock|emailFooter.
+ * @param string $variant default|notice|sock|emailFooter|ga.
  */
 function e2e_apply_chrome_variant( string $variant ): void {
 	if ( ! function_exists( 'update_field' ) ) {
@@ -72,6 +72,10 @@ function e2e_apply_chrome_variant( string $variant ): void {
 		update_field( 'footer_contact_method', 'email', 'option' );
 		update_field( 'footer_email', 'e2e-footer@example.com', 'option' );
 		update_field( 'phone', '', 'option' );
+	}
+
+	if ( $variant === 'ga' ) {
+		update_field( 'ga_id', 'G-E2ESITKA', 'option' );
 	}
 }
 

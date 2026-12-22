@@ -373,7 +373,7 @@ export function applyLocationAndHours( enabled ) {
 /**
  * Configure header/footer ACF options for a chrome variant test.
  *
- * @param {'default'|'notice'|'sock'|'emailFooter'} variant
+ * @param {'default'|'notice'|'sock'|'emailFooter'|'ga'} variant
  * @return {{ variant: string, pageUrl: string }}
  */
 export function seedChromeVariant( variant ) {
