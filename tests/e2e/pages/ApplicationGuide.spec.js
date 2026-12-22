@@ -30,6 +30,9 @@ test.describe( 'Application guide integration', () => {
 		await expect( page.getByRole( 'heading', { name: 'More Info' } ) ).toBeVisible();
 		await expect( page.getByRole( 'heading', { name: 'Support Available' } ) ).toBeVisible();
 		await expect( page.getByRole( 'heading', { name: 'Department Feature' } ) ).toBeVisible();
+		await expect( page.getByText( 'E2E organization summary for department feature.' ) ).toBeVisible();
+		await expect( page.getByRole( 'link', { name: 'E2E Core Organization' } ) ).toBeVisible();
+		await expect( page.getByText( 'E2E student service' ) ).toBeVisible();
 	} );
 
 	test( 'shows application steps as tabs on desktop', async ( { page }, testInfo ) => {

@@ -70,6 +70,9 @@ test.describe( 'Support homepage integration', () => {
 		await expect( main.getByRole( 'link', { name: 'E2E Checkerboard Link' } ) ).toBeVisible();
 		await expect( main.getByRole( 'link', { name: /Ada Lovelace/i } ).first() ).toBeVisible();
 		await expect( main.getByText( 'No employees found!' ) ).toHaveCount( 0 );
+		await expect( main.getByText( 'E2E organization summary for department feature.' ) ).toBeVisible();
+		await expect( main.getByRole( 'link', { name: 'E2E Core Organization' } ) ).toBeVisible();
+		await expect( main.getByText( 'E2E student service' ) ).toBeVisible();
 
 		if ( testInfo.project.name === 'desktop' ) {
 			await expect( main.getByRole( 'heading', { name: 'E2E Support Tab' } ) ).toBeVisible();
