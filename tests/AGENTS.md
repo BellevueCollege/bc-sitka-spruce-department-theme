@@ -299,6 +299,7 @@ Do **not** add generic spacing/font/layout overrides or loosen `maxDiffPixelRati
 |---------|--------------|------------|
 | Width oscillating within one assertion | Scrollbar `stylePath` missing/broken | Fix scrollbar rules in [`screenshot-stability.css`](e2e/helpers/screenshot-stability.css); do not loosen ratios |
 | Large height drop / washed-out region on element shot | Missing settle; below-fold `<img>` not loaded | Add `settleLocatorForScreenshot`; do not re-baseline a broken capture |
+| Posts Feature header only, featured story and list missing | Frontend page still stores deleted post or category IDs after a reseed | Keep `seed-posts-feature.php` IDs stable; do not re-baseline |
 | Stable **±1px** screenshot **size** (Playwright fails before `maxDiffPixelRatio`) | Local env drift, or fractional image/aspect boxes | First reproduce with CI-matched inputs (below). If it still fails, set `E2E_DEBUG_SCREENSHOT_GEOMETRY=1`, then extend the **allowlisted** capture pins in `screenshot-stability.css` (test-only). Do **not** change production theme CSS for screenshot jitter, and do not chase the last run with PNG updates alone |
 | Stable width, many pixel diffs | Real layout/content change or stale baseline | Re-run once; if UI is correct on LambdaTest, `npm run test:e2e:visual:update` |
 
