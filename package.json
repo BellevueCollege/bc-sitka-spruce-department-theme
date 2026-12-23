@@ -22,6 +22,7 @@
     "env:e2e:destroy": "npm run env:e2e:generate && wp-env destroy --config=.wp-env.e2e.json --force",
     "tunnel:e2e:start": "bc-e2e tunnel-start",
     "tunnel:e2e:start:detached": "bc-e2e tunnel-detached",
+    "tunnel:e2e:wait": "bc-e2e tunnel-wait",
     "tunnel:e2e:stop": "bc-e2e tunnel-stop",
     "test:e2e": "npm run env:e2e:start && npm run tunnel:e2e:start:detached && npm run test:e2e:functional && npm run env:e2e:reseed && bc-e2e tunnel-wait && cross-env E2E_LAMBDATEST_TUNNEL_AUTO=0 npm run test:e2e:visual && npm run tunnel:e2e:stop",
     "test:e2e:ci": "npm run env:e2e:start && npm run env:e2e:verify && npm run tunnel:e2e:start:detached && npm run test:e2e:functional && npm run env:e2e:reseed && bc-e2e tunnel-wait && cross-env E2E_LAMBDATEST_TUNNEL_AUTO=0 npm run test:e2e:visual",
@@ -44,6 +45,7 @@
     "test:e2e:debug": "cross-env E2E_WPENV_RUNNING=1 npm run test:e2e:functional:start-env -- --debug",
     "test:e2e:verify-viewport-tags": "bc-e2e verify-viewport-tags",
     "test:e2e:verify-junit-skips": "bc-e2e verify-junit-skips",
+    "test:e2e:rank-junit": "bc-e2e rank-junit",
     "test:e2e:print-chrome-version": "bc-e2e print-chrome-version"
   },
   "repository": {

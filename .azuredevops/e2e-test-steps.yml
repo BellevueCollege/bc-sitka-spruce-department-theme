@@ -61,7 +61,7 @@ steps:
       GITHUB_PAT: $(GITHUB_PAT)
       ACF_DOWNLOAD_URL: $(ACF_DOWNLOAD_URL)
 
-  - script: bc-e2e tunnel-wait
+  - script: npm run tunnel:e2e:wait
     displayName: Wait for LambdaTest tunnel
     retryCountOnTaskFailure: 2
     env:
@@ -91,7 +91,7 @@ steps:
     displayName: Stop wp-env e2e WordPress
     condition: always()
 
-  - script: bc-e2e rank-junit artifacts/junit/functional-junit.xml artifacts/junit/visual-junit.xml
+  - script: npm run test:e2e:rank-junit -- artifacts/junit/functional-junit.xml artifacts/junit/visual-junit.xml
     displayName: Rank slowest e2e tests
     condition: always()
 
