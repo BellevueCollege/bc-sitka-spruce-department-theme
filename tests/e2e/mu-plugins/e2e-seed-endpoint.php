@@ -13,6 +13,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Clear TablePress Freemius first-run redirect after activation.
+ *
+ * Freemius stores `fs_plugin_tablepress_activated` and consumes the next WP-CLI
+ * admin request. Deleting the transient here keeps later plugin, theme, and seed
+ * commands independent of catalog order.
+ *
+ * @param string $plugin Activated plugin basename.
+ * @return void
+ */
+function bc_sitka_e2e_clear_tablepress_activation_redirect( string $plugin ): void {
+	if ( 'tablepress/tablepress.php' !== $plugin ) {
+		return;
+	}
+
+	delete_transient( 'fs_plugin_tablepress_activated' );
+}
+add_action( 'activated_plugin', 'bc_sitka_e2e_clear_tablepress_activation_redirect' );
+
 /** Matches bellevue-2022-pathway PATH constant for stable program pathway permalinks on subsites. */
 const BC_SITKA_E2E_PATHWAY_REWRITE_SLUG = 'academics/bc-pathways';
 

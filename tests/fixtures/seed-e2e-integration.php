@@ -112,6 +112,14 @@ e2e_upsert_post(
 	)
 );
 
+e2e_upsert_post(
+	'E2E Program Epsilon',
+	'program',
+	array(
+		'post_content' => $program_pattern_content,
+	)
+);
+
 if ( function_exists( 'update_field' ) ) {
 	update_field( 'intro_text', 'E2E program page intro lead.', $program_alpha_id );
 	update_field( 'header_image', $hero_attachment_id, $program_alpha_id );

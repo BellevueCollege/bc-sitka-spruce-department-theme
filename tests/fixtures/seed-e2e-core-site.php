@@ -340,6 +340,15 @@ $core_program_delta_id = e2e_upsert_post(
 	)
 );
 
+// Desktop shows three related cards; a fourth keeps next-slide navigation available.
+$core_program_epsilon_id = e2e_upsert_post(
+	'E2E Program Epsilon',
+	'program',
+	array(
+		'post_content' => '',
+	)
+);
+
 $program_type_term = e2e_get_taxonomy_term( $program_type_id, 'program_type' );
 $degree_term         = e2e_get_taxonomy_term( $degree_term_id, 'degree' );
 $core_program_ids    = array(
@@ -347,6 +356,7 @@ $core_program_ids    = array(
 	(int) $core_program_beta_id,
 	(int) $core_program_gamma_id,
 	(int) $core_program_delta_id,
+	(int) $core_program_epsilon_id,
 );
 
 foreach ( $core_program_ids as $core_program_post_id ) {
@@ -394,6 +404,16 @@ if ( function_exists( 'update_field' ) ) {
 		update_field( 'degree', $degree_term, $core_program_delta_id );
 	}
 	update_field( 'duration', '4 years', $core_program_delta_id );
+
+	update_field( 'short_name', 'E2E Epsilon', $core_program_epsilon_id );
+	update_field( 'overview', 'E2E fifth core program overview.', $core_program_epsilon_id );
+	if ( $program_type_term ) {
+		update_field( 'type', $program_type_term, $core_program_epsilon_id );
+	}
+	if ( $degree_term ) {
+		update_field( 'degree', $degree_term, $core_program_epsilon_id );
+	}
+	update_field( 'duration', '5 years', $core_program_epsilon_id );
 }
 
 $pathway_id    = 0;

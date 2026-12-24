@@ -144,7 +144,7 @@
   - heading "Programs in this Department" [level=2]
   - link "Explore our Department":
     - /url: http://127.0.0.1:8889/e2e-dept
-  - button "Go to the previous program."
+  - button "Go to the previous program." [disabled]
   - button "Go to the next program."
   - article:
     - text: Pathways E2E BC Pathway
@@ -164,12 +164,12 @@
     - paragraph: E2E quaternary core program overview.
   - article:
     - text: Pathways E2E BC Pathway
-    - heading "E2E Gamma" [level=3]:
-      - link "E2E Gamma":
-        - /url: http://127.0.0.1:8889/e2e-dept/program/e2e-program-gamma/
+    - heading "E2E Epsilon" [level=3]:
+      - link "E2E Epsilon":
+        - /url: http://127.0.0.1:8889/e2e-dept/program/e2e-program-epsilon/
     - paragraph:
       - strong: E2E Professional/Technical Degree
-    - paragraph: E2E tertiary core program overview.
+    - paragraph: E2E fifth core program overview.
 - complementary:
   - heading "E2E Degree Support" [level=2]
   - paragraph: E2E degree sock supporting text.
