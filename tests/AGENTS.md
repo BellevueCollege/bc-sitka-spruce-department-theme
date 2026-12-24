@@ -77,7 +77,7 @@ flowchart TD
 |------|------|-----------|------------|
 | **0 — Composition** | None; block appears in seeded [`pages/*.spec.js`](e2e/pages/) | Page-level `@aria` / sectional `@visual` only | Template smoke in page specs |
 | **1 — Editor smoke** | [`CoreSiteBlocks.spec.js`](e2e/blocks/CoreSiteBlocks.spec.js) | None | Insert + visible in canvas |
-| **2 — Block contract** | e.g. [`PostsFeature.spec.js`](e2e/blocks/PostsFeature.spec.js), [`AnnouncementBanner.spec.js`](e2e/blocks/AnnouncementBanner.spec.js) | 2× `@visual`, 2× `@aria` (desktop via `skipDuplicateBlockViewport`) | Insert, publish→frontend, variant DOM/behavior, axe where variants differ |
+| **2 — Block contract** | e.g. [`PostsFeature.spec.js`](e2e/blocks/PostsFeature.spec.js), [`AnnouncementBanner.spec.js`](e2e/blocks/AnnouncementBanner.spec.js) | 2× `@visual`, 2× `@aria` (desktop via `@desktop-only`) | Insert, publish→frontend, variant DOM/behavior, axe where variants differ |
 
 ### When to add `blocks/<Block>.spec.js`
 
@@ -94,7 +94,7 @@ Otherwise rely on **tier 0** (page integration + seeds) and/or **tier 1** (`Core
 
 ### Standard block spec shape (tier 2)
 
-- `prepareEditorPage` + `skipDuplicateBlockViewport` in `beforeEach`.
+- `prepareEditorPage` in `beforeEach`. Tag the editor suite `@desktop-only` so tablet and mobile never collect it.
 - Functional tests per variant that matter—**no snapshot required per variant**.
 - **At most** one canonical variant for `@visual` and `@aria` (editor + frontend each).
 - Editor `@aria` for blocks using [`Link`](../src/blocks/shared-elements/link.js): deselect the block before `toMatchAriaSnapshot` so selection-only **Edit Link** / **Add Link** controls are not in the tree (see [`PostsFeature.spec.js`](e2e/blocks/PostsFeature.spec.js)).
@@ -231,9 +231,9 @@ One WordPress database; parallel workers race on posts and editor state.
 
 Playwright projects come from the shared library, then [`playwright.config.js`](../playwright.config.js) sets Sitka desktop to **1280×800** so committed `@visual` PNG widths stay at the pre-centralization size. Tablet stays **768×1024** and mobile stays **375×812**. The shared library default desktop remains **1440×900** for Bellevue.
 
-- `desktop` runs the full functional suite; **tablet** and **mobile** projects use Playwright `grep: /@viewport|@visual/` so narrow viewports only run breakpoint-specific functional tests plus all `@visual` screenshots.
-- Tag breakpoint-only functional tests with **`@viewport`** (tabcordion accordion, application-guide accordion step, header offcanvas/submenu/CTA). Do not tag desktop-only tab tests, axe, `@aria`, or generic layout assertions.
-- `skipDuplicateBlockViewport` limits block-editor `@visual` to **desktop** (tablet/mobile still schedule those tests and skip in the hook). `@aria` stays desktop-only via the narrow project grep.
+- `desktop` runs the functional suite except `@narrow-only`; **tablet** and **mobile** projects use Playwright `grep: /@viewport|@visual/` and `grepInvert: /@desktop-only/` so narrow viewports run breakpoint-specific functional tests plus `@visual` screenshots that are not desktop-only.
+- Tag breakpoint-only functional tests with **`@viewport`** (tabcordion accordion, application-guide accordion step, header offcanvas/submenu/CTA). Add **`@narrow-only`** when the test must not run on desktop. Do not tag desktop-only tab tests, axe, `@aria`, or generic layout assertions.
+- Tag snapshots and editor suites that must not run on tablet/mobile with **`@desktop-only`**. `@aria` stays desktop-only via the narrow project grep. Avoid `testInfo.skip` for viewport gating so Azure JUnit does not report false skips.
 - **`@visual` is only for tests that call `toHaveScreenshot`.** Attribute or DOM assertions belong in functional tests (host), not LambdaTest.
 
 ### wp-env runtime (speed)
@@ -323,6 +323,7 @@ Human-facing copy lives in [readme.md — Pull request checklist](../readme.md#p
 - [ ] Did **not** loosen `maxDiffPixelRatio`. [`screenshot-stability.css`](e2e/helpers/screenshot-stability.css) changes are limited to scrollbar hiding or documented subpixel allowlist pins (not generic layout masks).
 - [ ] `@aria` `*.yml` snapshots updated when accessibility tree output changed (`npm run test:e2e:aria:update` for diffs only, or `npm run test:e2e:aria:update:all` to rewrite every aria YAML—Playwright treats bare `--update-snapshots` as **missing** files only, not a full refresh).
 - [ ] No `@visual` tag on tests that do not call `toHaveScreenshot`.
+- [ ] **Viewport tags** on new or changed Playwright tests: breakpoint-only behavior → `@viewport` (add `@narrow-only` when desktop must not collect the test); desktop-only PNG or editor work → `@desktop-only`; avoid `testInfo.skip` for viewport gating.
 - [ ] Plugin catalog / mu-plugin / seed PHP changes: reviewers know to run `env:e2e:start` (database reset and reseed). `npm run env:e2e:destroy` is only for image or catalog-install failures.
 
 ### LambdaTest Chrome version bump playbook
@@ -432,6 +433,6 @@ Follow workspace **human-readable code** rules. Match neighboring files before a
 | Theme chrome helpers | `tests/e2e/helpers/header.js`, `tests/e2e/helpers/wp-cli.js` |
 | Plugin sources | `tests/e2e/plugins.json` |
 | URL filters + blocks | `tests/e2e/mu-plugins/e2e-seed-endpoint.php` |
-| npm scripts | `package.json` — run: `test:e2e`, `test:e2e:functional`, `test:e2e:aria`, `test:e2e:visual`; update: `test:e2e:update`, `test:e2e:aria:update`, `test:e2e:aria:update:all` (`--update-snapshots=all`), `test:e2e:visual:update`, `test:e2e:update:last-failed`; `env:e2e:start`, `env:e2e:reseed`, `env:e2e:stop`, `env:e2e:destroy`, `tunnel:e2e:*` |
+| npm scripts | `package.json` — run: `test:e2e`, `test:e2e:functional`, `test:e2e:aria`, `test:e2e:visual`; update: `test:e2e:update`, `test:e2e:aria:update`, `test:e2e:aria:update:all` (`--update-snapshots=all`), `test:e2e:visual:update`, `test:e2e:update:last-failed`; verify: `test:e2e:verify-viewport-tags`, `test:e2e:verify-junit-skips`; `env:e2e:start`, `env:e2e:reseed`, `env:e2e:stop`, `env:e2e:destroy`, `tunnel:e2e:*` |
 | ADO e2e steps | `.azuredevops/e2e-test-steps.yml`, `.azuredevops/e2e-visual-baseline-update-steps.yml`, root `azure-pipelines.yml` |
 | PR template (e2e checklist) | `.github/pull_request_template.md` (links readme checklist) |

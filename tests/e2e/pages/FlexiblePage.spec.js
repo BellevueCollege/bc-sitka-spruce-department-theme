@@ -79,11 +79,7 @@ test.describe( 'Flexible page integration', () => {
 		await expect( page.getByText( 'E2E flexible collapsible panel one.' ) ).toBeVisible();
 	} );
 
-	test( 'switches tabcordion panels on desktop', async ( { page }, testInfo ) => {
-		if ( testInfo.project.name !== 'desktop' ) {
-			testInfo.skip( true, 'Tab list is hidden below the theme md breakpoint (769px).' );
-		}
-
+	test( 'switches tabcordion panels on desktop', async ( { page } ) => {
 		const tabsSection = page.locator( '#e2e-flex-tabs-section' );
 		const tabTwo = tabsSection.getByRole( 'tab', { name: 'E2E Tab Two' } );
 
