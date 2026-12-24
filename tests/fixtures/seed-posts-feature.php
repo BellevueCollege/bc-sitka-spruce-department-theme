@@ -9,7 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/e2e-query-helpers.php';
+require_once WP_CONTENT_DIR . '/bc-e2e-library/php/bootstrap.php';
+
 require_once ABSPATH . 'wp-admin/includes/image.php';
 require_once ABSPATH . 'wp-admin/includes/file.php';
 require_once ABSPATH . 'wp-admin/includes/media.php';
@@ -34,34 +35,67 @@ $post_titles = array(
 	'E2E List Post 4',
 );
 
-foreach ( $post_titles as $title ) {
-	$existing = e2e_get_post_by_title( $title, 'post' );
-	if ( $existing ) {
-		wp_delete_post( $existing->ID, true );
-	}
-}
-
-foreach ( array( $category_name, $secondary_category_name ) as $term_name ) {
+/**
+ * Return an existing category ID, or create the term.
+ *
+ * Posts Feature frontend pages store these IDs in block attributes.
+ * Recreating the term would leave those pages pointing at a deleted category.
+ *
+ * @param string $term_name Category name.
+ * @return int Term ID.
+ */
+function e2e_seed_posts_get_or_create_category( string $term_name ): int {
 	$existing_term = get_term_by( 'name', $term_name, 'category' );
 	if ( $existing_term ) {
-		wp_delete_term( $existing_term->term_id, 'category' );
+		return (int) $existing_term->term_id;
 	}
+
+	$term_result = wp_insert_term( $term_name, 'category' );
+	if ( is_wp_error( $term_result ) ) {
+		echo wp_json_encode( array( 'error' => $term_result->get_error_message() ) );
+		exit( 1 );
+	}
+
+	return (int) $term_result['term_id'];
 }
 
-$term_result = wp_insert_term( $category_name, 'category' );
-if ( is_wp_error( $term_result ) ) {
-	echo wp_json_encode( array( 'error' => $term_result->get_error_message() ) );
-	exit( 1 );
+/**
+ * Return an existing fixture post ID, or insert the post.
+ *
+ * Keep the ID stable so cached frontend pages still resolve the featured story.
+ *
+ * @param string $title     Post title.
+ * @param string $post_date Local post date.
+ * @return int Post ID.
+ */
+function e2e_seed_posts_get_or_create_post( string $title, string $post_date ): int {
+	$post_fields = array(
+		'post_title'    => $title,
+		'post_status'   => 'publish',
+		'post_type'     => 'post',
+		'post_content'  => 'E2E fixture content for Posts Feature tests.',
+		'post_date'     => $post_date,
+		'post_date_gmt' => get_gmt_from_date( $post_date ),
+	);
+
+	$existing = e2e_get_post_by_title( $title, 'post' );
+	if ( $existing ) {
+		$post_fields['ID'] = (int) $existing->ID;
+		$post_id           = wp_update_post( $post_fields, true );
+	} else {
+		$post_id = wp_insert_post( $post_fields, true );
+	}
+
+	if ( is_wp_error( $post_id ) ) {
+		echo wp_json_encode( array( 'error' => $post_id->get_error_message() ) );
+		exit( 1 );
+	}
+
+	return (int) $post_id;
 }
 
-$secondary_term_result = wp_insert_term( $secondary_category_name, 'category' );
-if ( is_wp_error( $secondary_term_result ) ) {
-	echo wp_json_encode( array( 'error' => $secondary_term_result->get_error_message() ) );
-	exit( 1 );
-}
-
-$category_id           = (int) $term_result['term_id'];
-$secondary_category_id = (int) $secondary_term_result['term_id'];
+$category_id           = e2e_seed_posts_get_or_create_category( $category_name );
+$secondary_category_id = e2e_seed_posts_get_or_create_category( $secondary_category_name );
 
 /**
  * Import a theme fixture image as a media attachment.
@@ -111,6 +145,11 @@ if ( $horizontal_attachment_id <= 0 ) {
 	exit( 1 );
 }
 
+if ( $vertical_attachment_id <= 0 ) {
+	echo wp_json_encode( array( 'error' => 'Failed to import vertical fixture image.' ) );
+	exit( 1 );
+}
+
 $post_ids = array();
 // Fixed dates keep blog index aria snapshots stable across CI runners and time zones.
 $dates    = array(
@@ -122,27 +161,11 @@ $dates    = array(
 );
 
 foreach ( $post_titles as $index => $title ) {
-	$post_id = wp_insert_post(
-		array(
-			'post_title'    => $title,
-			'post_status'   => 'publish',
-			'post_type'     => 'post',
-			'post_content'  => 'E2E fixture content for Posts Feature tests.',
-			'post_date'     => $dates[ $index ],
-			'post_date_gmt' => get_gmt_from_date( $dates[ $index ] ),
-		),
-		true
-	);
-
-	if ( is_wp_error( $post_id ) ) {
-		echo wp_json_encode( array( 'error' => $post_id->get_error_message() ) );
-		exit( 1 );
-	}
-
+	$post_id = e2e_seed_posts_get_or_create_post( $title, $dates[ $index ] );
 	wp_set_post_terms( $post_id, array( $category_id ), 'category' );
 	update_field( 'summary', "Summary for {$title}.", $post_id );
 
-	$post_ids[ $title ] = (int) $post_id;
+	$post_ids[ $title ] = $post_id;
 }
 
 // Featured + list posts in the primary category (media variants for blog index coverage).
@@ -151,7 +174,7 @@ update_field( 'featured_image_horizontal', $horizontal_attachment_id, $post_ids[
 update_field( 'caption', 'E2E featured post caption.', $post_ids['E2E Featured Post'] );
 update_field( 'author_override', 'E2E Author Override', $post_ids['E2E Featured Post'] );
 
-// Blog.spec.js recreates these posts, then reads the cached integration seed.
+// Blog.spec.js reseeds these posts, then reads the cached integration seed.
 // Ada already exists after after-start, so contact must be written here.
 $ada_profile = e2e_get_post_by_title( 'E2E Profile Ada Lovelace', 'profile' );
 if ( $ada_profile ) {
@@ -162,9 +185,7 @@ update_field( 'featured_media_type', 'image_horizontal', $post_ids['E2E List Pos
 update_field( 'featured_image_horizontal', $horizontal_attachment_id, $post_ids['E2E List Post 1'] );
 
 update_field( 'featured_media_type', 'image_vertical', $post_ids['E2E List Post 2'] );
-if ( $vertical_attachment_id > 0 ) {
-	update_field( 'featured_image_vertical', $vertical_attachment_id, $post_ids['E2E List Post 2'] );
-}
+update_field( 'featured_image_vertical', $vertical_attachment_id, $post_ids['E2E List Post 2'] );
 
 update_field( 'featured_media_type', 'video', $post_ids['E2E List Post 3'] );
 update_field( 'featured_image_horizontal', $horizontal_attachment_id, $post_ids['E2E List Post 3'] );

@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once WP_CONTENT_DIR . '/bc-e2e-library/php/bootstrap.php';
+
 /** Option key on the main site storing core post IDs for e2e. */
 const E2E_CORE_SEED_OPTION = 'bc_sitka_e2e_core_seed';
 

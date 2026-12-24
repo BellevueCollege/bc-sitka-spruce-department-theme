@@ -9,7 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/e2e-query-helpers.php';
+require_once WP_CONTENT_DIR . '/bc-e2e-library/php/bootstrap.php';
+
 require_once __DIR__ . '/e2e-seed-shared.php';
 
 /**

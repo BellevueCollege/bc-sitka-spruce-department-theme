@@ -12,9 +12,8 @@ import {
 	expandMainNavSubmenu,
 	openHeaderMenuIfCollapsed,
 } from '../helpers/header.js';
-import { settleLocatorForScreenshot } from '../helpers/editor.js';
-import { normalizeE2eUrlForPlaywright } from '../helpers/e2e-navigation.js';
-import { skipDuplicateBlockViewport } from '../helpers/viewports.js';
+import { settleLocatorForScreenshot } from 'bc-theme-layer-e2e-testing/editor';
+import { normalizeE2eUrlForPlaywright } from 'bc-theme-layer-e2e-testing/navigation';
 import { seedChromeVariant, seedSiteChromeData } from '../helpers/wp-cli.js';
 
 /** WCAG 2.x tags passed to axe-core scoped audits. */
@@ -102,13 +101,9 @@ test.describe( 'Header and Footer', () => {
 			await expect( searchField ).toHaveAttribute( 'name', 'txtQuery' );
 		} );
 
-		test( 'shows college search in the collapsed header menu @viewport', async ( {
+		test( 'shows college search in the collapsed header menu @viewport @narrow-only', async ( {
 			page,
-		}, testInfo ) => {
-			test.skip(
-				testInfo.project.name === 'desktop',
-				'Mobile college search is hidden at the desktop breakpoint.'
-			);
+		} ) => {
 			await openHeaderMenuIfCollapsed( page );
 			await expect( page.locator( '#college-search-field-mobile' ) ).toBeVisible();
 		} );
@@ -177,8 +172,7 @@ test.describe( 'Header and Footer', () => {
 			await visitDefaultChromePage( page, seed.pageUrl );
 		} );
 
-		test( 'header — default state @aria', async ( { page }, testInfo ) => {
-			skipDuplicateBlockViewport( testInfo );
+		test( 'header — default state @aria @desktop-only', async ( { page } ) => {
 			const header = page.locator( '#header-wrapper' );
 			await expect( header ).toBeVisible();
 			await expect( header ).toMatchAriaSnapshot( {
@@ -186,8 +180,7 @@ test.describe( 'Header and Footer', () => {
 			} );
 		} );
 
-		test( 'footer — default state @aria', async ( { page }, testInfo ) => {
-			skipDuplicateBlockViewport( testInfo );
+		test( 'footer — default state @aria @desktop-only', async ( { page } ) => {
 			const footer = page.locator( 'footer.footer' );
 			await expect( footer ).toBeVisible();
 			await expect( footer ).toMatchAriaSnapshot( {

@@ -17,7 +17,7 @@ flowchart LR
   subgraph host [Host machine or Azure agent]
     PW[Playwright runner]
     WP[wp-env WordPress :8889]
-    GS[global-setup.js]
+    GS[library global setup]
     CLI[wp-cli.js seeds]
     WP --> CLI
     GS --> CLI
@@ -48,9 +48,9 @@ flowchart LR
 | `pages/*.spec.js` | Page integration specs (composed templates, section order, interactions) |
 | `layout/*.spec.js` | Theme chrome (header/footer) |
 | `fixtures/test.js` | Extends `@wordpress/e2e-test-utils-playwright` `test` / `expect` — **import from here** |
-| `helpers/` | Shared flows (`editor.js`, `header.js`, `e2e-env.js`, `lambdatest.js`, `wp-cli.js`, `viewports.js`) |
-| `scripts/` | wp-env boot (`start-wp-env-e2e.mjs`, `generate-wp-env-e2e.mjs`), plugin resolve (`resolve-plugin.mjs`), tunnel (`lambdatest-tunnel.mjs`) |
-| `mu-plugins/e2e-seed-endpoint.php` | LambdaTest URL rewriting, block allowlist, e2e-only ACF `pathways` / `focus_areas` ID→`WP_Post` normalization for core program reads |
+| `helpers/` | Theme chrome (`header.js`) and product seed wrappers (`wp-cli.js`). Shared runner helpers import from `bc-theme-layer-e2e-testing`. |
+| `e2e.config.js` | Product data for the shared runner: site path, seeds, catalogs, screenshot CSS pins |
+| `mu-plugins/e2e-seed-endpoint.php` | Product shims: block allowlist and e2e-only ACF `pathways` / `focus_areas` ID→`WP_Post` normalization. Shared LambdaTest URL rewrite lives in the mapped library mu-plugin. |
 | `plugins.json` | Committed plugin catalog |
 | `themes.json` | Bellevue 2022 main-site theme release zip (resolved like plugins) |
 | `**/__snapshots__/` | PNG and YAML baselines next to specs |
@@ -112,8 +112,9 @@ Canonical home for **section background / arch / divider** regressions is [`Sect
 - One **representative block per section signature** (body, listing, contact, degrees, tabs, media gallery, differentiator, support-feature, announcement-banner). Blocks that share a signature are covered on homepage/program templates instead of duplicating here.
 - Keep [`FlexiblePage.spec.js`](e2e/pages/FlexiblePage.spec.js) focused on template composition (intro, sidebar, WYSIWYG); do not append adjacency stacks to that page.
 - **Scenario Group wrappers** (`#e2e-adj-scenario-*`) are an e2e harness for focused locators/screenshots. Use **`align: full`** (theme `block-wrapper.alignfull` — no `make-container()` gutters) and **`layout: { type: default }`** (WP flow layout). Do not omit either attribute.
-- **Sticky-header screenshot pitfall:** `#header-wrapper` is `position: sticky`. Playwright stitches tall element screenshots by scrolling, which re-paints the header mid-capture. Use [`prepareAdjacencyScreenshot()`](e2e/helpers/page-integration.js) and screenshot **per-scenario** wrappers (`#e2e-adj-scenario-*`), never one megapage locator for element shots.
-- **Viewport budget:** Per-scenario `@visual` PNGs are **desktop-only**. Full-page `section-adjacency-full.png` runs on **desktop, tablet, and mobile** via [`expectFullPageScreenshot()`](e2e/helpers/page-integration.js) (lazy-load scroll + image settle + 60s stability timeout) so breakpoint overview is covered without 12×3 scenario baselines. LambdaTest remote captures often exceed Playwright’s default 5s “two consecutive stable screenshots” window on long pages.
+- **Separators between scenario groups** (`e2e_adjacency_scenario_separator()`) intentionally break cross-scenario adjacency on the megapage so full-page visuals do not mix neighboring cases. Do not remove them when tweaking seeds.
+- **Sticky-header screenshot pitfall:** `#header-wrapper` is `position: sticky`. Playwright stitches tall element screenshots by scrolling, which re-paints the header mid-capture. Use `prepareAdjacencyScreenshot()` from `bc-theme-layer-e2e-testing/page` and screenshot **per-scenario** wrappers (`#e2e-adj-scenario-*`), never one megapage locator for element shots.
+- **Viewport budget:** Per-scenario `@visual` PNGs are **desktop-only**. Full-page `section-adjacency-full.png` runs on **desktop, tablet, and mobile** via `expectFullPageScreenshot()` from `bc-theme-layer-e2e-testing/page` (lazy-load scroll + image settle + 60s stability timeout) so breakpoint overview is covered without 12×3 scenario baselines. LambdaTest remote captures often exceed Playwright’s default 5s “two consecutive stable screenshots” window on long pages.
 
 ---
 
@@ -122,14 +123,15 @@ Canonical home for **section background / arch / divider** regressions is [`Sect
 ### Playwright CLI vs `wp-scripts test-playwright`
 
 - **Use:** `wp-scripts test-playwright` via `npm run test:e2e:*`.
-- **Why:** This is the wp-scripts test entry. `package.json` sets `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1` so the wrapper does not install browsers on every run, and sets `WP_BASE_URL` to the department subsite before wp-scripts can default to `http://localhost:8889`.
+- **Why:** This is the wp-scripts test entry. `package.json` sets `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1` so the wrapper does not install browsers on every run. The shared runner derives `WP_BASE_URL` from `tests/e2e/e2e.config.js` (`sitePath: e2e-dept`) so wp-scripts does not default to `http://localhost:8889`.
 
 ### wp-env port **8889** and subsite **`/e2e-dept/`**
 
-- Chain: `tests/e2e/helpers/e2e-env.js` → `playwright.config.js` (default `WP_BASE_URL`) → `BC_SITKA_E2E_WP_PORT` in the mu-plugin.
+- Chain: `tests/e2e/e2e.config.js` → shared library env helper → `playwright.config.js` (default `WP_BASE_URL`) → mapped library mu-plugin port `8889`.
 - **Playwright `WP_BASE_URL` defaults to** `http://127.0.0.1:8889/e2e-dept` (Sitka department subsite). WP-CLI seeds use `--url` on the subsite unless seeding the main-site core CPTs.
-- **Changing the port or subsite slug requires updating all of the above.**
-- **PHP (wp-env container)** is **`8.5`** (`E2E_WP_ENV_PHP_VERSION` in [`e2e-env.js`](e2e/helpers/e2e-env.js), written into `.wp-env.e2e.json`). **Azure hosted-agent PHP** for Composer in `build-base` is **`8.3`** (agents do not register `php8.5` yet). After changing wp-env PHP, run `npm run env:e2e:destroy` then `npm run env:e2e:start`.
+- **Changing the port or subsite slug requires updating the library port policy and `sitePath`.**
+- **PHP (wp-env container)** is **`8.5`** (library `E2E_WP_ENV_PHP_VERSION`, written into `.wp-env.e2e.json`). **Azure hosted-agent PHP** for Composer in `build-base` is **`8.3`** (agents do not register `php8.5` yet). After changing wp-env PHP, run `npm run env:e2e:destroy` then `npm run env:e2e:start`.
+- Runner docs: library `docs/runner.md`. Page `@aria` snapshots cover `body` so the sidebar and site chrome around `main` stay covered. Flexible Page snapshots `.narrow-content` because that template has no `main`.
 
 ### Multisite topology (e2e)
 
@@ -142,9 +144,9 @@ Core CPT plugins (`bellevue-2022-organization`, `news`, `program`, `pathway`, `c
 
 After switching from single-site e2e to multisite, or after changing main-site theme mappings / Bellevue checkout, run `npm run env:e2e:start`. Every start runs `wp-env reset` and then the full after-start list, so fixture and theme activation changes replace the previous database. Use `npm run env:e2e:destroy` only when the Docker image or plugin catalog itself must be rebuilt.
 
-**Bellevue 2022 theme for main site:** [`themes.json`](e2e/themes.json) lists the GitHub release zip (same `GITHUB_PAT` download path as [`plugins.json`](e2e/plugins.json)). [`generate-wp-env-e2e.mjs`](e2e/scripts/generate-wp-env-e2e.mjs) resolves and maps `wp-content/themes/bellevue-2022`. Local dev may use `themes.local.json` (see [`themes.local.example.json`](e2e/themes.local.example.json)), `BELLEVUE_2022_THEME_PATH`, or a sibling `../bellevue-2022` checkout. CI sets `E2E_STRICT_PLUGINS=1` and downloads the catalog zip only.
+**Bellevue 2022 theme for main site:** [`themes.json`](e2e/themes.json) lists the GitHub release zip (same `GITHUB_PAT` download path as [`plugins.json`](e2e/plugins.json)). The shared `bc-e2e env-generate` command resolves and maps `wp-content/themes/bellevue-2022`. Local dev may use `themes.local.json` (see [`themes.local.example.json`](e2e/themes.local.example.json)), `BELLEVUE_2022_THEME_PATH`, or a sibling `../bellevue-2022` checkout. CI sets `E2E_STRICT_PLUGINS=1` and downloads the catalog zip only.
 
-After `env:e2e:start`, run `npm run env:e2e:verify` to confirm main-site theme/CPT/ACF and subsite program smoke checks (see [`verify-e2e-stack.mjs`](e2e/scripts/verify-e2e-stack.mjs)).
+After `env:e2e:start`, run `npm run env:e2e:verify` to confirm main-site theme/CPT/ACF and subsite program smoke checks.
 
 ### E2e vs production (accepted deltas)
 
@@ -180,7 +182,7 @@ When bumping release URLs in [`plugins.json`](e2e/plugins.json) or [`themes.json
 
 ### webServer readiness
 
-Playwright runs `start-wp-env-e2e.mjs` and waits for the log line `WP_ENV_E2E_READY_LOG` in [`e2e-env.js`](e2e/helpers/e2e-env.js) (`webServer.wait.stdout`). The start script reuses running containers, then always runs `wp-env reset` and the full after-start seed. `reuseExistingServer: !CI` and `E2E_WPENV_RUNNING=1` attach to an already-running wp-env. `E2E_WPENV_RUNNING` skips Playwright's `webServer` because `npm run env:e2e:start` already booted WordPress. Azure runs `env:e2e:start` before the functional suite and `env:e2e:reseed` (idempotent after-start, no `wp-env reset`) before the visual suite.
+Playwright runs `bc-e2e env-start` and waits for the shared ready log line (`webServer.wait.stdout`). The start command reuses running containers, then always runs `wp-env reset` and the full after-start seed. `reuseExistingServer: !CI` and `E2E_WPENV_RUNNING=1` attach to an already-running wp-env. `E2E_WPENV_RUNNING` skips Playwright's `webServer` because `npm run env:e2e:start` already booted WordPress. Azure runs `env:e2e:start` before the functional suite and `env:e2e:reseed` (idempotent after-start, no `wp-env reset`) before the visual suite.
 
 ### Host URL: **127.0.0.1**, not `localhost`
 
@@ -212,10 +214,10 @@ These blocks read main-site CPTs via `switch_to_blog()` / `network_site_url()` R
 
 ### Seeding: WP-CLI via wp-env
 
-- `tests/e2e/helpers/wp-cli.js` runs `wp-env run --config=.wp-env.e2e.json cli wp eval-file …`.
+- Shared `bc-theme-layer-e2e-testing/wp-cli` and the theme wrapper run `wp-env run --config=.wp-env.e2e.json cli wp eval-file …`.
 - Seed helpers cache results per process; do not seed in `beforeEach`.
 - When the database already has `bc_sitka_e2e_core_seed` / `bc_sitka_e2e_integration_seed`, Playwright helpers **read cached maps** instead of re-running heavy seed PHP inside one test process. `env:e2e:start` resets that database first, so the next run loads the current fixtures.
-- `global-setup.js` calls `warmE2eSeedCachesFromDatabase()` when `E2E_WPENV_RUNNING=1` so runs against an already-started wp-env avoid redundant CLI work before the first spec file.
+- Library global setup calls `warmE2eSeedCachesFromDatabase()` when `E2E_WPENV_RUNNING=1` so runs against an already-started wp-env avoid redundant CLI work before the first spec file.
 
 ### Plugin resolution
 
@@ -227,6 +229,8 @@ These blocks read main-site CPTs via `switch_to_blog()` / `network_site_url()` R
 One WordPress database; parallel workers race on posts and editor state.
 
 ### Viewport projects and `@visual` budget
+
+Playwright projects come from the shared library, then [`playwright.config.js`](../playwright.config.js) sets Sitka desktop to **1280×800** so committed `@visual` PNG widths stay at the pre-centralization size. Tablet stays **768×1024** and mobile stays **375×812**. The shared library default desktop remains **1440×900** for Bellevue.
 
 - `desktop` runs the full functional suite; **tablet** and **mobile** projects use Playwright `grep: /@viewport|@visual/` so narrow viewports only run breakpoint-specific functional tests plus all `@visual` screenshots.
 - Tag breakpoint-only functional tests with **`@viewport`** (tabcordion accordion, application-guide accordion step, header offcanvas/submenu/CTA). Do not tag desktop-only tab tests, axe, `@aria`, or generic layout assertions.
@@ -241,7 +245,7 @@ One WordPress database; parallel workers race on posts and editor state.
 
 ### Block frontend fixtures (no editor boot)
 
-- Tier-2 block specs publish frontend pages once via [`seedBlockFrontendPages()`](e2e/helpers/wp-cli.js) and [`seed-e2e-block-frontend-pages.php`](../fixtures/seed-e2e-block-frontend-pages.php) (request payload in gitignored `tests/fixtures/.e2e-block-seed-request.json`). Frontend, `@aria`, axe, and frontend `@visual` tests `goto` those URLs; editor describes still use `prepareEditorPage()`.
+- Tier-2 block specs publish frontend pages once via `seedBlockFrontendPages()` from `bc-theme-layer-e2e-testing/wp-cli` and [`seed-e2e-block-frontend-pages.php`](../fixtures/seed-e2e-block-frontend-pages.php) (request payload in gitignored `tests/fixtures/.e2e-block-seed-request.json`). Frontend, `@aria`, axe, and frontend `@visual` tests `goto` those URLs; editor describes still use `prepareEditorPage()`.
 
 ### Test tags
 
@@ -256,7 +260,7 @@ One WordPress database; parallel workers race on posts and editor state.
 
 ### LambdaTest tunnel
 
-- Local default tunnel / container name is **`e2e-tunnel-dev`**; auto-start in `global-setup.js` unless `E2E_LAMBDATEST_TUNNEL_AUTO=0`.
+- Local default tunnel / container name is **`e2e-tunnel-dev`**; library global setup auto-starts it unless `E2E_LAMBDATEST_TUNNEL_AUTO=0`.
 - CI sets a unique `E2E_LAMBDATEST_TUNNEL_NAME` (`e2e-tunnel-ado-$(Build.BuildId)`) on start, visual, and stop so parallel jobs and local tunnels do not collide on the shared LambdaTest account.
 - CI starts the tunnel with `npm run tunnel:e2e:start:detached` before functional tests, waits until the tunnel info API responds before visual tests, and sets `E2E_LAMBDATEST_TUNNEL_AUTO=0` for the visual run. Locally, `npm run tunnel:e2e:start` still starts the tunnel and waits.
 
@@ -264,18 +268,18 @@ One WordPress database; parallel workers race on posts and editor state.
 
 | Layer | File | Role |
 |--------|------|------|
-| Docker tunnel (`e2e-tunnel-dev` / CI `e2e-tunnel-ado-*`) | [`lambdatest.js`](e2e/helpers/lambdatest.js), [`lambdatest-tunnel.mjs`](e2e/scripts/lambdatest-tunnel.mjs) | Remote browsers reach host wp-env via `host.docker.internal:8889` |
+| Docker tunnel (`e2e-tunnel-dev` / CI `e2e-tunnel-ado-*`) | shared library LambdaTest connection and `bc-e2e tunnel-*` | Remote browsers reach host wp-env via `host.docker.internal:8889` |
 | Playwright `connect` | `playwright.config.js` when `E2E_LAMBDATEST=1` | Linux Chrome on LambdaTest |
-| Request proxy | [`lambdatest-tunnel-proxy.js`](e2e/helpers/lambdatest-tunnel-proxy.js) | Routes remote requests to loopback wp-env when the tunnel path is flaky; stubs editor taxonomy prefetch 403s and maps root favicon requests |
-| URL rewrite + allowlist | [`e2e-seed-endpoint.php`](e2e/mu-plugins/e2e-seed-endpoint.php) | `X-E2E-Public-Origin`, asset URLs, canonical-redirect guard, block allowlist, classic meta-box loader removed, front-end admin bar off, a11y-warnings script dequeued on frontend |
-| Admin cookies | [`global-setup.js`](e2e/global-setup.js) | Host login, then remap storage state for tunnel host |
-| Navigation | [`e2e-navigation.js`](e2e/helpers/e2e-navigation.js) | Rewrite seed permalinks for visual runs |
+| Request proxy | shared library LambdaTest proxy | Routes remote requests to loopback wp-env when the tunnel path is flaky; stubs editor taxonomy prefetch 403s and maps root favicon requests |
+| URL rewrite + allowlist | mapped library mu-plugin and [`e2e-seed-endpoint.php`](e2e/mu-plugins/e2e-seed-endpoint.php) | Shared rewrite/canonical/admin-bar transport plus Sitka block allowlist and a11y-warnings dequeue |
+| Admin cookies | library global setup | Host login, then remap storage state for tunnel host |
+| Navigation | `bc-theme-layer-e2e-testing/navigation` | Rewrite seed permalinks for visual runs |
 
 Each workaround lives in exactly one layer. Fix WordPress-side behavior (URLs, redirects, enqueued scripts) in the mu-plugin; keep the proxy limited to transport issues the browser cannot avoid. Do not duplicate a fix in both places.
 
-The LambdaTest plan is **Web Automation on Desktop — Linux**. Keep capabilities in [`lambdatest.js`](e2e/helpers/lambdatest.js) on Linux + Chrome; Windows/macOS or `pw-chromium` use a different minute pool and fail with `422 Lifetime Minutes Exhausted for desktop-automation`.
+The LambdaTest plan is **Web Automation on Desktop — Linux**. Keep capabilities in the shared library on Linux + Chrome; Windows/macOS or `pw-chromium` use a different minute pool and fail with `422 Lifetime Minutes Exhausted for desktop-automation`.
 
-Committed **PNG** baselines must be produced on LambdaTest with `npm run test:e2e:visual:update` (locally or in CI, with the tunnel and credentials). That script sets `E2E_ALLOW_VISUAL_BASELINE_UPDATE=1` and `E2E_STRICT_PLUGINS=1`. Start WordPress with `E2E_STRICT_PLUGINS=1` first; the update script does not rebuild a running wp-env. Playwright still refuses a raw `--update-snapshots` on LambdaTest outside CI (see [`guard-visual-baseline-update.mjs`](e2e/scripts/guard-visual-baseline-update.mjs)). Refresh all snapshot types with `npm run test:e2e:update`; after a failing run, `npm run test:e2e:update:last-failed` re-runs only failed snapshot tests.
+Committed **PNG** baselines must be produced on LambdaTest with `npm run test:e2e:visual:update` (locally or in CI, with the tunnel and credentials). That script sets `E2E_ALLOW_VISUAL_BASELINE_UPDATE=1` and `E2E_STRICT_PLUGINS=1`. Start WordPress with `E2E_STRICT_PLUGINS=1` first; the update script does not rebuild a running wp-env. Playwright still refuses a raw `--update-snapshots` on LambdaTest outside CI (library visual-baseline guard). Refresh all snapshot types with `npm run test:e2e:update`; after a failing run, `npm run test:e2e:update:last-failed` re-runs only failed snapshot tests.
 
 **Optional ADO baseline refresh:** [`.azuredevops/e2e-visual-baseline-update-steps.yml`](../.azuredevops/e2e-visual-baseline-update-steps.yml) runs `test:e2e:visual:update` and publishes `tests/e2e` as artifact `e2e-visual-baselines` for a follow-up commit.
 
@@ -288,7 +292,7 @@ Do **not** add generic spacing/font/layout overrides or loosen `maxDiffPixelRati
 
 **Element vs full-page settle.** Before every **locator** `toHaveScreenshot`, call `await settleLocatorForScreenshot( locator )` after the target is visible. The helper scrolls into view and waits for descendant `<img>` load/decode (`naturalWidth > 0`). Full-page shots must use `expectFullPageScreenshot` only (it settles internally). CSS background images (for example sock texture SVG) are not covered by settle.
 
-**Pinned Chrome.** [`lambdatest.js`](e2e/helpers/lambdatest.js) defaults to a fixed Linux Chrome version (override with `E2E_LAMBDATEST_CHROME_VERSION`). Azure sets the same variable in the visual job. Bump the pin only when intentionally refreshing all PNG baselines; discover the current version with `node tests/e2e/scripts/print-lambdatest-chrome-version.mjs` (tunnel + credentials required).
+**Pinned Chrome.** The shared library LambdaTest helper defaults to a fixed Linux Chrome version (override with `E2E_LAMBDATEST_CHROME_VERSION`). Azure sets the same variable in the visual job. Bump the pin only when intentionally refreshing all PNG baselines; discover the current version with `npm run test:e2e:print-chrome-version` (tunnel + credentials required).
 
 **Visual failure triage:**
 
@@ -296,6 +300,7 @@ Do **not** add generic spacing/font/layout overrides or loosen `maxDiffPixelRati
 |---------|--------------|------------|
 | Width oscillating within one assertion | Scrollbar `stylePath` missing/broken | Fix scrollbar rules in [`screenshot-stability.css`](e2e/helpers/screenshot-stability.css); do not loosen ratios |
 | Large height drop / washed-out region on element shot | Missing settle; below-fold `<img>` not loaded | Add `settleLocatorForScreenshot`; do not re-baseline a broken capture |
+| Posts Feature header only, featured story and list missing | Frontend page still stores deleted post or category IDs after a reseed | Keep `seed-posts-feature.php` IDs stable; do not re-baseline |
 | Stable **±1px** screenshot **size** (Playwright fails before `maxDiffPixelRatio`) | Local env drift, or fractional image/aspect boxes | First reproduce with CI-matched inputs (below). If it still fails, set `E2E_DEBUG_SCREENSHOT_GEOMETRY=1`, then extend the **allowlisted** capture pins in `screenshot-stability.css` (test-only). Do **not** change production theme CSS for screenshot jitter, and do not chase the last run with PNG updates alone |
 | Stable width, many pixel diffs | Real layout/content change or stale baseline | Re-run once; if UI is correct on LambdaTest, `npm run test:e2e:visual:update` |
 
@@ -331,7 +336,7 @@ Bump the pin only when LambdaTest’s default Linux Chrome moves and you are rea
 
    ```bash
    npm run tunnel:e2e:start
-   node tests/e2e/scripts/print-lambdatest-chrome-version.mjs
+   npm run test:e2e:print-chrome-version
    ```
 
    Note the major.minor segment LambdaTest reports (for example `154.0.6367.60` → pin `154.0`).
@@ -340,7 +345,7 @@ Bump the pin only when LambdaTest’s default Linux Chrome moves and you are rea
 
    | Location | Field |
    |----------|--------|
-   | [`tests/e2e/helpers/lambdatest.js`](e2e/helpers/lambdatest.js) | `DEFAULT_LAMBDATEST_CHROME_VERSION` |
+   | shared library LambdaTest helper | `DEFAULT_LAMBDATEST_CHROME_VERSION` |
    | [`.azuredevops/e2e-test-steps.yml`](../.azuredevops/e2e-test-steps.yml) | `E2E_LAMBDATEST_CHROME_VERSION` on the visual step |
    | [`.azuredevops/e2e-visual-baseline-update-steps.yml`](../.azuredevops/e2e-visual-baseline-update-steps.yml) | same |
 
@@ -355,7 +360,7 @@ Bump the pin only when LambdaTest’s default Linux Chrome moves and you are rea
 
 ### Editor preferences seed
 
-`seed-editor-preferences.php` is listed in `idempotentWpCliCommands` in [`.wp-env.e2e.after-start.json`](../.wp-env.e2e.after-start.json) (generated). [`start-wp-env-e2e.mjs`](e2e/scripts/start-wp-env-e2e.mjs) runs those steps on **every** start, even when integration fixtures already exist, so subsite `wp_*_persisted_preferences` stay aligned with CI.
+`seed-editor-preferences.php` is listed in `idempotentWpCliCommands` in [`.wp-env.e2e.after-start.json`](../.wp-env.e2e.after-start.json) (generated). `bc-e2e env-start` runs those steps on **every** start, even when integration fixtures already exist, so subsite `wp_*_persisted_preferences` stay aligned with CI.
 
 ---
 
@@ -372,8 +377,8 @@ Bump the pin only when LambdaTest’s default Linux Chrome moves and you are rea
 | `E2E_LAMBDATEST_TUNNEL_AUTO` | `0` / unset | `0` = do not auto-start tunnel |
 | `E2E_LAMBDATEST_TUNNEL_NAME` | optional / CI `e2e-tunnel-ado-<BuildId>` | Docker + LambdaTest tunnel name (default `e2e-tunnel-dev`) |
 | `E2E_LAMBDATEST_PLAYGROUND_URL` | optional | Default `http://host.docker.internal:8889/e2e-dept` |
-| `E2E_LAMBDATEST_CHROME_VERSION` | optional | Override pinned LambdaTest Linux Chrome (see `DEFAULT_LAMBDATEST_CHROME_VERSION` in `lambdatest.js`) |
-| `E2E_DEBUG` | `1` / unset | Verbose plugin-resolution logs in `resolve-plugin.mjs` |
+| `E2E_LAMBDATEST_CHROME_VERSION` | optional | Override pinned LambdaTest Linux Chrome (see shared library `DEFAULT_LAMBDATEST_CHROME_VERSION`) |
+| `E2E_DEBUG` | `1` / unset | Verbose plugin-resolution logs in the shared resolver |
 | `E2E_DEBUG_SCREENSHOT_GEOMETRY` | `1` / unset | Log locator/image boxes before Announcement Banner and Posts Feature frontend `@visual` shots |
 | `LT_USERNAME`, `LT_ACCESS_KEY` | secrets | Required for `@visual` |
 | `GITHUB_PAT`, `ACF_DOWNLOAD_URL` | CI / local | Private GitHub zips; ACF Pro zip download URL |
@@ -423,17 +428,11 @@ Follow workspace **human-readable code** rules. Match neighboring files before a
 
 | Concern | File |
 |---------|------|
-| Playwright projects, webServer, LambdaTest `use` | `playwright.config.js` |
-| Element screenshot settle / geometry debug | `tests/e2e/helpers/editor.js` (`settleLocatorForScreenshot`, `logScreenshotGeometry`) |
-| Tunnel + WS endpoint | `tests/e2e/helpers/lambdatest.js`
-| Port / host URL | `tests/e2e/helpers/e2e-env.js` |
-| Publish / editor flows | `tests/e2e/helpers/editor.js` |
-| Seed WP-CLI | `tests/e2e/helpers/wp-cli.js` |
-| wp-env generate + start | `tests/e2e/scripts/generate-wp-env-e2e.mjs`, `start-wp-env-e2e.mjs` |
-| Plugin sources | `tests/e2e/scripts/resolve-plugin.mjs`, `plugins.json` |
+| Playwright adapter | `playwright.config.js`, `tests/e2e/e2e.config.js` |
+| Shared runner | `bc-theme-layer-e2e-testing` (`docs/runner.md`) |
+| Theme chrome helpers | `tests/e2e/helpers/header.js`, `tests/e2e/helpers/wp-cli.js` |
+| Plugin sources | `tests/e2e/plugins.json` |
 | URL filters + blocks | `tests/e2e/mu-plugins/e2e-seed-endpoint.php` |
 | npm scripts | `package.json` — run: `test:e2e`, `test:e2e:functional`, `test:e2e:aria`, `test:e2e:visual`; update: `test:e2e:update`, `test:e2e:aria:update`, `test:e2e:aria:update:all` (`--update-snapshots=all`), `test:e2e:visual:update`, `test:e2e:update:last-failed`; `env:e2e:start`, `env:e2e:reseed`, `env:e2e:stop`, `env:e2e:destroy`, `tunnel:e2e:*` |
 | ADO e2e steps | `.azuredevops/e2e-test-steps.yml`, `.azuredevops/e2e-visual-baseline-update-steps.yml`, root `azure-pipelines.yml` |
-| Visual baseline guard | `tests/e2e/scripts/guard-visual-baseline-update.mjs` |
 | PR template (e2e checklist) | `.github/pull_request_template.md` (links readme checklist) |
-| Chrome version probe | `tests/e2e/scripts/print-lambdatest-chrome-version.mjs` |

@@ -2,11 +2,12 @@ import { test, expect } from '../fixtures/test.js';
 import {
 	clickTabcordionControl,
 	expectFullPageScreenshot,
+	openSharedPage,
+	prepareAdjacencyScreenshot,
 	runAxeOnSelector,
 	visitIntegrationPage,
-} from '../helpers/page-integration.js';
-import { settleLocatorForScreenshot } from '../helpers/editor.js';
-import { skipDuplicateBlockViewport } from '../helpers/viewports.js';
+} from 'bc-theme-layer-e2e-testing/page';
+import { settleLocatorForScreenshot } from 'bc-theme-layer-e2e-testing/editor';
 import {
 	seedChromeVariant,
 	seedIntegrationData,
@@ -23,6 +24,7 @@ test.describe( 'Flexible page integration', () => {
 		seedChromeVariant( 'default' );
 	} );
 
+	test.describe( 'functional checks', () => {
 	test.beforeEach( async ( { page } ) => {
 		await visitIntegrationPage( page, pageUrl );
 	} );
@@ -93,11 +95,7 @@ test.describe( 'Flexible page integration', () => {
 		).toBeVisible();
 	} );
 
-	test( 'opens tabcordion section below the tab breakpoint @viewport', async ( { page }, testInfo ) => {
-		if ( testInfo.project.name === 'desktop' ) {
-			testInfo.skip( true, 'Accordion behavior is validated on tablet and mobile.' );
-		}
-
+	test( 'opens tabcordion section below the tab breakpoint @viewport @narrow-only', async ( { page } ) => {
 		const accordionButton = page.locator( '#e2e-tab-two-acc-header button' );
 
 		await clickTabcordionControl( accordionButton );
@@ -106,8 +104,7 @@ test.describe( 'Flexible page integration', () => {
 		await expect( page.getByText( 'E2E tab panel two content.' ) ).toBeVisible();
 	} );
 
-	test( 'frontend aria snapshot @aria', async ( { page }, testInfo ) => {
-		skipDuplicateBlockViewport( testInfo );
+	test( 'frontend aria snapshot @aria @desktop-only', async ( { page } ) => {
 		await expect( page.locator( '.narrow-content' ) ).toMatchAriaSnapshot( {
 			name: 'flexible-page-frontend.yml',
 		} );
@@ -117,58 +114,76 @@ test.describe( 'Flexible page integration', () => {
 		const results = await runAxeOnSelector( page, '.narrow-content' );
 		expect( results.violations ).toEqual( [] );
 	} );
-
-	test( 'full page snapshot @visual', async ( { page } ) => {
-		await expectFullPageScreenshot( page, 'flexible-page-full.png' );
 	} );
 
-	test( 'tabs section snapshot @visual', async ( { page }, testInfo ) => {
-		skipDuplicateBlockViewport( testInfo );
+	test.describe( 'visual snapshots', () => {
+		let shared;
 
-		if ( testInfo.project.name !== 'desktop' ) {
-			await clickTabcordionControl(
-				page.getByRole( 'button', { name: 'E2E Tab One' } )
+		test.beforeAll( async ( { browser }, testInfo ) => {
+			shared = await openSharedPage( browser, testInfo );
+			await visitIntegrationPage( shared.page, pageUrl );
+			await prepareAdjacencyScreenshot( shared.page );
+		} );
+
+		test.afterAll( async () => {
+			await shared?.context.close();
+		} );
+
+		test( 'full page snapshot @visual', async () => {
+			await expectFullPageScreenshot( shared.page, 'flexible-page-full.png' );
+		} );
+
+		test( 'narrow content snapshot @visual', async () => {
+			const narrowContent = shared.page.locator( '.narrow-content' );
+			await expect( narrowContent ).toBeVisible();
+			await settleLocatorForScreenshot( narrowContent );
+			await expect( narrowContent ).toHaveScreenshot(
+				'flexible-page-narrow-content.png',
+				{ maxDiffPixelRatio: 0.02 }
 			);
-		}
-
-		const tabsSection = page.locator(
-			'section#e2e-flex-tabs-section.tabs-section-component'
-		);
-		await expect( tabsSection ).toBeVisible();
-		await settleLocatorForScreenshot( tabsSection );
-		await expect( tabsSection ).toHaveScreenshot( 'flexible-page-tabs-section.png', {
-			maxDiffPixelRatio: 0.02,
 		} );
-	} );
 
-	test( 'narrow content snapshot @visual', async ( { page }, testInfo ) => {
-		skipDuplicateBlockViewport( testInfo );
-		const narrowContent = page.locator( '.narrow-content' );
-		await expect( narrowContent ).toBeVisible();
-		await settleLocatorForScreenshot( narrowContent );
-		await expect( narrowContent ).toHaveScreenshot(
-			'flexible-page-narrow-content.png',
-			{ maxDiffPixelRatio: 0.02 }
-		);
-	} );
-
-	test( 'mayflower row snapshot @visual', async ( { page }, testInfo ) => {
-		skipDuplicateBlockViewport( testInfo );
-		const row = page.locator( '.wp-block-mayflower-blocks-row' ).first();
-		await expect( row ).toBeVisible();
-		await settleLocatorForScreenshot( row );
-		await expect( row ).toHaveScreenshot( 'flexible-page-mayflower-row.png', {
-			maxDiffPixelRatio: 0.02,
+		test( 'mayflower row snapshot @visual', async () => {
+			const row = shared.page.locator( '.wp-block-mayflower-blocks-row' ).first();
+			await expect( row ).toBeVisible();
+			await settleLocatorForScreenshot( row );
+			await expect( row ).toHaveScreenshot( 'flexible-page-mayflower-row.png', {
+				maxDiffPixelRatio: 0.02,
+			} );
 		} );
-	} );
 
-	test( 'mayflower panel snapshot @visual', async ( { page }, testInfo ) => {
-		skipDuplicateBlockViewport( testInfo );
-		const panel = page.locator( '.wp-block-mayflower-blocks-panel' ).first();
-		await expect( panel ).toBeVisible();
-		await settleLocatorForScreenshot( panel );
-		await expect( panel ).toHaveScreenshot( 'flexible-page-mayflower-panel.png', {
-			maxDiffPixelRatio: 0.02,
+		test( 'mayflower panel snapshot @visual', async () => {
+			const panel = shared.page
+				.locator( '.wp-block-mayflower-blocks-panel' )
+				.first();
+			await expect( panel ).toBeVisible();
+			await settleLocatorForScreenshot( panel );
+			await expect( panel ).toHaveScreenshot(
+				'flexible-page-mayflower-panel.png',
+				{ maxDiffPixelRatio: 0.02 }
+			);
+		} );
+
+		// Narrow viewports open the first accordion panel. Keep this last so
+		// earlier shared-page screenshots still see the default collapsed state.
+		test( 'tabs section snapshot @visual', async ( {}, testInfo ) => {
+			if ( testInfo.project.name !== 'desktop' ) {
+				await clickTabcordionControl(
+					shared.page.getByRole( 'button', { name: 'E2E Tab One' } )
+				);
+			}
+
+			const tabsSection = shared.page.locator(
+				'section#e2e-flex-tabs-section.tabs-section-component'
+			);
+			await expect( tabsSection ).toBeVisible();
+			await settleLocatorForScreenshot( tabsSection );
+			await expect( tabsSection ).toHaveScreenshot(
+				'flexible-page-tabs-section.png',
+				{
+					maxDiffPixelRatio: 0.02,
+				}
+			);
 		} );
 	} );
 } );

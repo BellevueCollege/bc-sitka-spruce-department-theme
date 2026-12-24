@@ -3,9 +3,8 @@ import {
 	expectFullPageScreenshot,
 	runAxeOnSelector,
 	visitIntegrationPage,
-} from '../helpers/page-integration.js';
-import { skipDuplicateBlockViewport } from '../helpers/viewports.js';
-import { seedIntegrationData, seedSiteChromeData } from '../helpers/wp-cli.js';
+} from 'bc-theme-layer-e2e-testing/page';
+import { seedIntegrationData, seedSiteChromeData } from 'bc-theme-layer-e2e-testing/wp-cli';
 
 let governance;
 
@@ -45,9 +44,8 @@ test.describe( 'Governance templates integration', () => {
 		await expect( page.getByRole( 'link', { name: 'E2E Board Agenda' } ) ).toBeVisible();
 	} );
 
-	test( 'agenda archive aria snapshot @aria', async ( { page }, testInfo ) => {
+	test( 'agenda archive aria snapshot @aria @desktop-only', async ( { page } ) => {
 		test.skip( ! governance.agendaArchiveUrl, 'Trustees Agenda plugin not available.' );
-		skipDuplicateBlockViewport( testInfo );
 		await visitIntegrationPage( page, governance.agendaArchiveUrl );
 		await expect( page.locator( 'body' ) ).toMatchAriaSnapshot( {
 			name: 'governance-agenda-archive-frontend.yml',
@@ -67,9 +65,8 @@ test.describe( 'Governance templates integration', () => {
 		await expectFullPageScreenshot( page, 'governance-agenda-archive-full.png' );
 	} );
 
-	test( 'agenda aria snapshot @aria', async ( { page }, testInfo ) => {
+	test( 'agenda aria snapshot @aria @desktop-only', async ( { page } ) => {
 		test.skip( ! governance.agendaUrl, 'Trustees Agenda plugin not available.' );
-		skipDuplicateBlockViewport( testInfo );
 		await visitIntegrationPage( page, governance.agendaUrl );
 		await expect( page.locator( 'body' ) ).toMatchAriaSnapshot( {
 			name: 'governance-agenda-frontend.yml',

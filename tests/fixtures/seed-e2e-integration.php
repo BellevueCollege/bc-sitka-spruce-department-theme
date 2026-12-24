@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once WP_CONTENT_DIR . '/bc-e2e-library/php/bootstrap.php';
+
 if ( ! post_type_exists( 'agendas' ) ) {
 	$trustees_plugin = WP_PLUGIN_DIR . '/trustees-agenda/trustees-agenda.php';
 	if ( is_readable( $trustees_plugin ) ) {

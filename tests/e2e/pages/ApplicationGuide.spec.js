@@ -3,9 +3,8 @@ import {
 	expectFullPageScreenshot,
 	runAxeOnSelector,
 	visitIntegrationPage,
-} from '../helpers/page-integration.js';
-import { skipDuplicateBlockViewport } from '../helpers/viewports.js';
-import { seedIntegrationData, seedSiteChromeData } from '../helpers/wp-cli.js';
+} from 'bc-theme-layer-e2e-testing/page';
+import { seedIntegrationData, seedSiteChromeData } from 'bc-theme-layer-e2e-testing/wp-cli';
 
 let pageUrl;
 let introMatrix;
@@ -106,13 +105,8 @@ test.describe( 'Application guide integration', () => {
 		await expect( page.getByText( 'Step 1: Step Title' ) ).toBeVisible();
 	} );
 
-	test( 'frontend aria snapshot @aria', async ( { page }, testInfo ) => {
-		skipDuplicateBlockViewport( testInfo );
-
-		if ( testInfo.project.name === 'desktop' ) {
-			await expect( page.getByRole( 'tab', { name: 'Student Type 1' } ) ).toBeVisible();
-		}
-
+	test( 'frontend aria snapshot @aria @desktop-only', async ( { page } ) => {
+		await expect( page.getByRole( 'tab', { name: 'Student Type 1' } ) ).toBeVisible();
 		await expect( page.locator( 'body' ) ).toMatchAriaSnapshot( {
 			name: 'application-guide-frontend.yml',
 		} );

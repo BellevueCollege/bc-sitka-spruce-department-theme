@@ -7,8 +7,7 @@ import {
 	prepareEditorPage,
 	settleLocatorForScreenshot,
 	visitPublishedFrontend,
-} from '../helpers/editor.js';
-import { skipDuplicateBlockViewport } from '../helpers/viewports.js';
+} from 'bc-theme-layer-e2e-testing/editor';
 import {
 	seedBlockFrontendPages,
 	seedPostsFeatureData,
@@ -68,9 +67,8 @@ test.describe( 'Posts Feature Block', () => {
 		} );
 	} );
 
-	test.describe( 'Editor', () => {
-		test.beforeEach( async ( { admin, editor, page }, testInfo ) => {
-			skipDuplicateBlockViewport( testInfo );
+	test.describe( 'Editor @desktop-only', () => {
+		test.beforeEach( async ( { admin, editor, page } ) => {
 			await prepareEditorPage( { admin, editor, page } );
 		} );
 

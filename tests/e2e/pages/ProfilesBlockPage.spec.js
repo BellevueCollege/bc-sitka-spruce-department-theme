@@ -3,9 +3,8 @@ import {
 	expectFullPageScreenshot,
 	runAxeOnSelector,
 	visitIntegrationPage,
-} from '../helpers/page-integration.js';
-import { skipDuplicateBlockViewport } from '../helpers/viewports.js';
-import { seedIntegrationData, seedSiteChromeData } from '../helpers/wp-cli.js';
+} from 'bc-theme-layer-e2e-testing/page';
+import { seedIntegrationData, seedSiteChromeData } from 'bc-theme-layer-e2e-testing/wp-cli';
 
 let pageUrl;
 
@@ -27,8 +26,7 @@ test.describe( 'Profiles block page integration', () => {
 		await expect( page.getByText( 'Search and Filter Directory' ) ).toHaveCount( 0 );
 	} );
 
-	test( 'frontend aria snapshot @aria', async ( { page }, testInfo ) => {
-		skipDuplicateBlockViewport( testInfo );
+	test( 'frontend aria snapshot @aria @desktop-only', async ( { page } ) => {
 		await expect( page.locator( 'body' ) ).toMatchAriaSnapshot( {
 			name: 'profiles-block-page-frontend.yml',
 		} );

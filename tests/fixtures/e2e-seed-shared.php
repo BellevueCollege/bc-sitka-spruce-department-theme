@@ -9,77 +9,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once WP_CONTENT_DIR . '/bc-e2e-library/php/bootstrap.php';
+
 /** Theme directory slug mounted in wp-env (stable across local and CI checkouts). */
 const E2E_THEME_SLUG = 'bc-sitka-spruce-department-theme';
 
-require_once __DIR__ . '/e2e-query-helpers.php';
-
-/**
- * Wrap plain text in a `<p>` for ACF WYSIWYG fields written with update_field().
- *
- * Use only with update_field() (post meta or options). Leave Gutenberg block
- * attribute values as plain text — HTML tags in block JSON do not round-trip
- * through post save, so seeded tags show up as visible characters on the page.
- *
- * @param string $text Plain text or existing HTML.
- * @return string
- */
-function e2e_wysiwyg_plain_text( string $text ): string {
-	if ( $text === '' ) {
-		return '';
-	}
-
-	if ( preg_match( '/<\/?[a-z]/i', $text ) === 1 ) {
-		return $text;
-	}
-
-	return '<p>' . esc_html( $text ) . '</p>';
-}
-
-/**
- * Absolute path to a file under this theme directory in wp-content/themes.
- *
- * @param string $relative_path Path relative to the theme root.
- * @return string
- */
-function e2e_theme_path( string $relative_path ): string {
-	return WP_CONTENT_DIR . '/themes/' . E2E_THEME_SLUG . '/' . ltrim( $relative_path, '/' );
-}
-
-/**
- * Ensure a taxonomy term exists and return its ID.
- *
- * @param string $taxonomy Taxonomy slug.
- * @param string $name     Term name.
- * @return int
- */
-function e2e_ensure_term( string $taxonomy, string $name ): int {
-	$existing = term_exists( $name, $taxonomy );
-	if ( is_array( $existing ) && isset( $existing['term_id'] ) ) {
-		return (int) $existing['term_id'];
-	}
-
-	$result = wp_insert_term( $name, $taxonomy );
-	if ( is_wp_error( $result ) ) {
-		echo wp_json_encode( array( 'error' => $result->get_error_message() ) );
-		exit( 1 );
-	}
-
-	return (int) $result['term_id'];
-}
-
-/**
- * ACF image field value shape expected by theme controllers (`id` key).
- *
- * @param int $attachment_id Attachment post ID.
- * @return array<string, int>
- */
-function e2e_acf_image_value( int $attachment_id ): array {
-	return array(
-		'ID' => $attachment_id,
-		'id' => $attachment_id,
-	);
-}
 
 /**
  * Seed degree sock site options for single-program template tests.
@@ -179,67 +113,6 @@ function e2e_delete_all_posts_of_type( string $post_type ): void {
 	foreach ( $post_ids as $post_id ) {
 		wp_delete_post( (int) $post_id, true );
 	}
-}
-
-/**
- * Publish or update a post by title.
- *
- * @param string               $title     Post title.
- * @param string               $post_type Post type.
- * @param array<string, mixed> $args      wp_insert_post args (post_content, page_template, post_parent, etc.).
- * @return int Post ID.
- */
-function e2e_upsert_post( string $title, string $post_type, array $args ): int {
-	$existing = e2e_get_post_by_title( $title, $post_type );
-	$base     = array(
-		'post_title'  => $title,
-		'post_status' => 'publish',
-		'post_type'   => $post_type,
-	);
-
-	if ( $existing instanceof WP_Post ) {
-		$post_id = wp_update_post(
-			array_merge(
-				$base,
-				$args,
-				array(
-					'ID' => (int) $existing->ID,
-				)
-			),
-			true
-		);
-
-		if ( is_wp_error( $post_id ) ) {
-			echo wp_json_encode( array( 'error' => $post_id->get_error_message() ) );
-			exit( 1 );
-		}
-
-		return (int) $existing->ID;
-	}
-
-	$post_id = wp_insert_post(
-		array_merge( $base, $args ),
-		true
-	);
-
-	if ( is_wp_error( $post_id ) ) {
-		echo wp_json_encode( array( 'error' => $post_id->get_error_message() ) );
-		exit( 1 );
-	}
-
-	return (int) $post_id;
-}
-
-/**
- * @param int    $attachment_id Attachment post ID.
- * @param string $alt_text      Accessible alternative text.
- */
-function e2e_set_attachment_alt_text( int $attachment_id, string $alt_text ): void {
-	if ( $attachment_id <= 0 || $alt_text === '' ) {
-		return;
-	}
-
-	update_post_meta( $attachment_id, '_wp_attachment_image_alt', $alt_text );
 }
 
 /**

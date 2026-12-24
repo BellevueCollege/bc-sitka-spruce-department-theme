@@ -1,11 +1,12 @@
 import { test, expect } from '../fixtures/test.js';
 import {
 	expectFullPageScreenshot,
+	openSharedPage,
 	prepareAdjacencyScreenshot,
 	visitIntegrationPage,
-} from '../helpers/page-integration.js';
-import { settleLocatorForScreenshot } from '../helpers/editor.js';
-import { seedIntegrationData, seedSiteChromeData } from '../helpers/wp-cli.js';
+} from 'bc-theme-layer-e2e-testing/page';
+import { settleLocatorForScreenshot } from 'bc-theme-layer-e2e-testing/editor';
+import { seedIntegrationData, seedSiteChromeData } from 'bc-theme-layer-e2e-testing/wp-cli';
 
 /** High-risk scenarios that get desktop @visual baselines. */
 const VISUAL_SCENARIOS = [
@@ -35,6 +36,7 @@ test.describe( 'Section adjacency integration', () => {
 		pageUrl = seed.sectionAdjacencyPageUrl;
 	} );
 
+	test.describe( 'functional checks', () => {
 	test.beforeEach( async ( { page } ) => {
 		await visitIntegrationPage( page, pageUrl );
 	} );
@@ -165,33 +167,43 @@ test.describe( 'Section adjacency integration', () => {
 		await expect( toDiff.locator( '.arch-shape' ) ).toHaveCount( 2 );
 		await expect( toDiff.locator( '.diffs.curved-top' ) ).toHaveCount( 2 );
 	} );
-
-	test( 'full page snapshot @visual', async ( { page } ) => {
-		await expectFullPageScreenshot( page, 'section-adjacency-full.png' );
 	} );
 
-	for ( const scenarioId of VISUAL_SCENARIOS ) {
-		test( `scenario ${ scenarioId } snapshot @visual`, async ( {
-			page,
-		}, testInfo ) => {
-			if ( testInfo.project.name !== 'desktop' ) {
-				testInfo.skip(
-					true,
-					'Per-scenario adjacency visuals are desktop-only; full-page covers tablet/mobile.'
-				);
-			}
+	test.describe( 'visual snapshots', () => {
+		let shared;
 
-			await prepareAdjacencyScreenshot( page );
-			const scenario = page.locator( `#e2e-adj-scenario-${ scenarioId }` );
-			await expect( scenario ).toBeAttached();
-			await scenario.scrollIntoViewIfNeeded();
-			await settleLocatorForScreenshot( scenario );
-			await expect( scenario ).toHaveScreenshot(
-				`section-adjacency-${ scenarioId }.png`,
-				{ maxDiffPixelRatio: 0.02 }
+		test.beforeAll( async ( { browser }, testInfo ) => {
+			shared = await openSharedPage( browser, testInfo );
+			await visitIntegrationPage( shared.page, pageUrl );
+			await prepareAdjacencyScreenshot( shared.page );
+		} );
+
+		test.afterAll( async () => {
+			await shared?.context.close();
+		} );
+
+		test( 'full page snapshot @visual', async () => {
+			await expectFullPageScreenshot(
+				shared.page,
+				'section-adjacency-full.png'
 			);
 		} );
-	}
+
+		for ( const scenarioId of VISUAL_SCENARIOS ) {
+			test( `scenario ${ scenarioId } snapshot @visual @desktop-only`, async () => {
+				const scenario = shared.page.locator(
+					`#e2e-adj-scenario-${ scenarioId }`
+				);
+				await expect( scenario ).toBeAttached();
+				await scenario.scrollIntoViewIfNeeded();
+				await settleLocatorForScreenshot( scenario );
+				await expect( scenario ).toHaveScreenshot(
+					`section-adjacency-${ scenarioId }.png`,
+					{ maxDiffPixelRatio: 0.02 }
+				);
+			} );
+		}
+	} );
 } );
 
 /**

@@ -1,18 +1,17 @@
 <?php
 /**
- * E2e mu-plugin: LambdaTest URL rewriting, block allowlist, and test-only ACF shims.
+ * E2e mu-plugin: block allowlist and test-only ACF shims.
+ *
+ * Shared LambdaTest URL rewrite and admin-bar transport live in the mapped
+ * library mu-plugin `bc-e2e-testing.php`.
  *
  * Inventory and production deltas: tests/AGENTS.md § "E2e vs production".
  *
  * @package BcSitkaSpruce
  */
-
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-
-/** Must match tests/e2e/helpers/e2e-env.js E2E_WP_PORT. */
-const BC_SITKA_E2E_WP_PORT = 8889;
 
 /** Matches bellevue-2022-pathway PATH constant for stable program pathway permalinks on subsites. */
 const BC_SITKA_E2E_PATHWAY_REWRITE_SLUG = 'academics/bc-pathways';
@@ -220,9 +219,6 @@ function bc_sitka_e2e_normalize_main_site_repeater_load_value( $value, $post_id,
 
 add_filter( 'acf/load_value', 'bc_sitka_e2e_normalize_main_site_repeater_load_value', 20, 3 );
 
-// Front-end snapshots should match a visitor view; wp-admin still shows the toolbar for editor tests.
-add_filter( 'show_admin_bar', '__return_false' );
-
 /**
  * Editor-only a11y border overlays skew @visual baselines when Playwright uses admin cookies.
  */
@@ -235,99 +231,6 @@ function bc_sitka_e2e_dequeue_a11y_warnings_on_frontend(): void {
 }
 
 add_action( 'wp_enqueue_scripts', 'bc_sitka_e2e_dequeue_a11y_warnings_on_frontend', 100 );
-
-/**
- * Request origin host:port (no path) for loopback vs LambdaTest tunnel.
- */
-function bc_sitka_e2e_request_origin(): string {
-	$port = BC_SITKA_E2E_WP_PORT;
-
-	// LambdaTest proxy keeps HTTP_HOST on loopback for multisite routing but exposes the browser origin here.
-	if ( isset( $_SERVER['HTTP_X_E2E_PUBLIC_ORIGIN'] ) ) {
-		$public_origin = trim( (string) $_SERVER['HTTP_X_E2E_PUBLIC_ORIGIN'] );
-		if ( $public_origin !== '' ) {
-			return $public_origin;
-		}
-	}
-
-	$host_header = isset( $_SERVER['HTTP_HOST'] ) ? (string) $_SERVER['HTTP_HOST'] : '';
-	$host_only   = preg_replace( '/:\d+$/', '', $host_header );
-
-	if ( $host_only === 'host.docker.internal' || $host_only === 'host.containers.internal' ) {
-		return $host_only . ':' . $port;
-	}
-
-	return '127.0.0.1:' . $port;
-}
-
-/**
- * Rewrite loopback host/port in a URL while preserving path and query.
- *
- * @param string $url Generated URL.
- * @return string
- */
-function bc_sitka_e2e_rewrite_tunnel_url( $url ) {
-	if ( ! is_string( $url ) || $url === '' ) {
-		return $url;
-	}
-
-	$target_origin = bc_sitka_e2e_request_origin();
-	$port          = (string) BC_SITKA_E2E_WP_PORT;
-	$loopback      = '127.0.0.1:' . $port;
-	$localhost     = 'localhost:' . $port;
-
-	if ( $target_origin === $loopback ) {
-		return str_replace(
-			array( 'http://' . $localhost, 'https://' . $localhost ),
-			array( 'http://' . $loopback, 'https://' . $loopback ),
-			$url
-		);
-	}
-
-	$replacements = array(
-		'http://' . $loopback  => 'http://' . $target_origin,
-		'https://' . $loopback => 'https://' . $target_origin,
-		'http://' . $localhost => 'http://' . $target_origin,
-		'https://' . $localhost => 'https://' . $target_origin,
-	);
-
-	return str_replace( array_keys( $replacements ), array_values( $replacements ), $url );
-}
-
-add_filter( 'site_url', 'bc_sitka_e2e_rewrite_tunnel_url', 1 );
-add_filter( 'home_url', 'bc_sitka_e2e_rewrite_tunnel_url', 1 );
-add_filter( 'network_site_url', 'bc_sitka_e2e_rewrite_tunnel_url', 1 );
-add_filter( 'option_siteurl', 'bc_sitka_e2e_rewrite_tunnel_url', 1 );
-add_filter( 'option_home', 'bc_sitka_e2e_rewrite_tunnel_url', 1 );
-add_filter( 'wp_redirect', 'bc_sitka_e2e_rewrite_tunnel_url', 1 );
-add_filter( 'login_url', 'bc_sitka_e2e_rewrite_tunnel_url', 1 );
-add_filter( 'plugins_url', 'bc_sitka_e2e_rewrite_tunnel_url', 1 );
-add_filter( 'content_url', 'bc_sitka_e2e_rewrite_tunnel_url', 1 );
-add_filter( 'includes_url', 'bc_sitka_e2e_rewrite_tunnel_url', 1 );
-add_filter( 'admin_url', 'bc_sitka_e2e_rewrite_tunnel_url', 1 );
-add_filter( 'script_loader_src', 'bc_sitka_e2e_rewrite_tunnel_url', 1 );
-add_filter( 'style_loader_src', 'bc_sitka_e2e_rewrite_tunnel_url', 1 );
-add_filter( 'wp_get_attachment_url', 'bc_sitka_e2e_rewrite_tunnel_url', 1 );
-
-/**
- * @param array<int, array<string, mixed>> $sources
- * @return array<int, array<string, mixed>>
- */
-function bc_sitka_e2e_rewrite_image_srcset( $sources ) {
-	if ( ! is_array( $sources ) ) {
-		return $sources;
-	}
-
-	foreach ( $sources as $width => $source ) {
-		if ( isset( $source['url'] ) && is_string( $source['url'] ) ) {
-			$sources[ $width ]['url'] = bc_sitka_e2e_rewrite_tunnel_url( $source['url'] );
-		}
-	}
-
-	return $sources;
-}
-
-add_filter( 'wp_calculate_image_srcset', 'bc_sitka_e2e_rewrite_image_srcset', 1 );
 
 /**
  * News, identity-support, and organization image fields return an attachment ID.
@@ -361,37 +264,18 @@ function bc_sitka_e2e_core_image_field_as_array( $value, $post_id ) {
 add_filter( 'acf/format_value/name=image', 'bc_sitka_e2e_core_image_field_as_array', 20, 2 );
 
 /**
- * Skip host canonicalization when the LambdaTest proxy keeps HTTP_HOST on loopback.
+ * Same reshape as format_value; subsite renders that switch_to_blog() and read main-site
+ * meta may skip acf/format_value so load_value must normalize attachment IDs too.
  *
- * Without this, WordPress 301s to host.docker.internal while the upstream request
- * still uses 127.0.0.1, which loops in the browser and surfaces as HTTP 503.
- *
- * @param string|false $redirect_url Canonical redirect target.
- * @return string|false
+ * @param mixed $value   Raw meta value.
+ * @param int   $post_id Post ID.
+ * @return mixed
  */
-function bc_sitka_e2e_skip_canonical_redirect_for_tunnel( $redirect_url ) {
-	if (
-		isset( $_SERVER['HTTP_X_E2E_PUBLIC_ORIGIN'] ) &&
-		trim( (string) $_SERVER['HTTP_X_E2E_PUBLIC_ORIGIN'] ) !== ''
-	) {
-		return false;
-	}
-
-	return $redirect_url;
+function bc_sitka_e2e_core_image_field_load_value( $value, $post_id ) {
+	return bc_sitka_e2e_core_image_field_as_array( $value, $post_id );
 }
 
-add_filter( 'redirect_canonical', 'bc_sitka_e2e_skip_canonical_redirect_for_tunnel', 1 );
-
-/**
- * Block editor e2e does not rely on classic meta boxes; the loader fetch races navigation on LambdaTest.
- */
-add_action(
-	'admin_init',
-	static function () {
-		remove_action( 'admin_enqueue_scripts', 'wp_enqueue_meta_box_loader' );
-	},
-	1
-);
+add_filter( 'acf/load_value/name=image', 'bc_sitka_e2e_core_image_field_load_value', 20, 2 );
 
 /**
  * Theme blocks kept registered in e2e (matches tests/e2e specs).
