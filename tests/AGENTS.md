@@ -50,7 +50,7 @@ flowchart LR
 | `fixtures/test.js` | Extends `@wordpress/e2e-test-utils-playwright` `test` / `expect` — **import from here** |
 | `helpers/` | Theme chrome (`header.js`) and product seed wrappers (`wp-cli.js`). Shared runner helpers import from `bc-theme-layer-e2e-testing`. |
 | `e2e.config.js` | Product data for the shared runner: site path, seeds, catalogs, screenshot CSS pins |
-| `mu-plugins/e2e-seed-endpoint.php` | Product shims: block allowlist and e2e-only ACF `pathways` / `focus_areas` ID→`WP_Post` normalization. Shared LambdaTest URL rewrite lives in the mapped library mu-plugin. |
+| `mu-plugins/e2e-seed-endpoint.php` | Product shims: block allowlist, e2e-only ACF `pathways` / `focus_areas` ID→`WP_Post` normalization, and TablePress Freemius first-run redirect cleanup. Shared LambdaTest URL rewrite lives in the mapped library mu-plugin. |
 | `plugins.json` | Committed plugin catalog |
 | `themes.json` | Bellevue 2022 main-site theme release zip (resolved like plugins) |
 | `**/__snapshots__/` | PNG and YAML baselines next to specs |
@@ -161,6 +161,7 @@ Production department multisite is the target behavior; wp-env intentionally dif
 | Public frontend | Visitor (no admin bar) | `show_admin_bar` false; dequeue a11y-warnings script on frontend | N/A (test-only) |
 | LambdaTest / tunnel URLs | Real hostnames | Mu-plugin + tunnel proxy rewrite `127.0.0.1` ↔ `host.docker.internal` | N/A (test-only) |
 | Subsite plugins | Sitka readme stack | **E2e-only:** TablePress, Trustees Agenda (governance seeds) | Only if production dept sites adopt the same plugins |
+| TablePress first WP-CLI follow-up | Next admin request runs normally | Mu-plugin deletes Freemius `fs_plugin_tablepress_activated` on TablePress activation | TablePress stops using the Freemius activation redirect |
 | Main-site plugins | Full college stack | **Subset:** Bellevue CPT plugins in [`plugins.json`](e2e/plugins.json) only on main | Add plugins when a seed or verify step proves a missing CPT |
 | Pathway permalinks from dept subsite | Main-site `bellevue-2022-pathway` registers `pathway` | Mu-plugin registers `pathway` with slug `academics/bc-pathways` when the CPT is missing on the request | Dept subsite loads the same pathway plugin as production, or core fixes multisite `get_permalink` after `switch_to_blog` |
 | News permalinks from dept subsite | Main-site `bellevue-2022-news` registers `news` (`news/article`) | Mu-plugin registers `news` with slug `news/article` when missing; core seed sets stable `post_name` on four E2E stories | Same as pathway |
@@ -221,6 +222,7 @@ These blocks read main-site CPTs via `switch_to_blog()` / `network_site_url()` R
 ### Plugin resolution
 
 - **Catalog:** `tests/e2e/plugins.json` — remote URLs, `envPathVar`, `plugins.local.json` overlay. Main-site Bellevue theme: `tests/e2e/themes.json` + optional `themes.local.json`.
+- **TablePress activation:** the e2e mu-plugin clears Freemius’s first-run redirect after TablePress activates, so later WP-CLI commands still run if catalog order changes.
 - **Generated config:** `npm run env:e2e:generate` writes `.wp-env.e2e.json` (gitignored).
 
 ### Workers = **1**
