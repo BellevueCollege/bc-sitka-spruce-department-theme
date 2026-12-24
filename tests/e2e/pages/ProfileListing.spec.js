@@ -91,6 +91,14 @@ test.describe( 'Profile listing integration', () => {
 		await expect( page.getByRole( 'checkbox', { name: 'E2E Faculty', exact: true } ) ).toHaveCount( 0 );
 	} );
 
+	test( 'filters the directory by profile name', async ( { page } ) => {
+		await page.getByLabel( 'Search by Name' ).fill( 'Ada Lovelace' );
+		await page.getByRole( 'button', { name: 'Submit Search' } ).click();
+		const results = page.locator( PROFILE_RESULTS );
+		await expect( results.getByRole( 'heading', { name: /Ada Lovelace/i } ) ).toBeVisible();
+		await expect( results.getByRole( 'heading', { name: /Grace Hopper/i } ) ).toHaveCount( 0 );
+	} );
+
 	test( 'filters the directory by staff profile type', async ( { page } ) => {
 		await page.getByRole( 'checkbox', { name: 'Staff', exact: true } ).check();
 		await page.getByRole( 'button', { name: 'Submit Search' } ).click();
@@ -104,6 +112,7 @@ test.describe( 'Profile listing integration', () => {
 		await expect( pinnedProfile.getByRole( 'link', { name: 'ada.lovelace@example.com' } ) ).toBeVisible();
 		await expect( pinnedProfile.getByRole( 'link', { name: '425-564-0001' } ) ).toBeVisible();
 		await expect( pinnedProfile.getByRole( 'link', { name: 'Book E2E Appointment' } ) ).toBeVisible();
+		await expect( pinnedProfile.getByRole( 'link', { name: 'Book E2E Second Appointment' } ) ).toBeVisible();
 
 		const unpinnedWithContact = page.locator( '.listing__set' ).filter( {
 			has: page.getByRole( 'heading', { name: /Pat Alvarez/i } ),

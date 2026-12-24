@@ -66,6 +66,12 @@ $profile_seed = array(
 	'profileNoPhotoUrl' => $profile_pages['profileNoPhotoUrl'],
 );
 
+// Profile IDs change when this seed reruns. Reattach contact if the featured post already exists.
+$featured_post = e2e_get_post_by_title( 'E2E Featured Post', 'post' );
+if ( $featured_post && function_exists( 'update_field' ) ) {
+	update_field( 'contact', (int) $profile_post_id, (int) $featured_post->ID );
+}
+
 $program_pattern_content = e2e_build_program_post_content(
 	$core_map,
 	$profile_post_id,
@@ -82,6 +88,22 @@ $program_alpha_id = e2e_upsert_post(
 
 $program_beta_id = e2e_upsert_post(
 	'E2E Program Beta',
+	'program',
+	array(
+		'post_content' => $program_pattern_content,
+	)
+);
+
+e2e_upsert_post(
+	'E2E Program Gamma',
+	'program',
+	array(
+		'post_content' => $program_pattern_content,
+	)
+);
+
+e2e_upsert_post(
+	'E2E Program Delta',
 	'program',
 	array(
 		'post_content' => $program_pattern_content,
@@ -108,8 +130,10 @@ $homepage_patterns = array(
 $homepage_urls = array();
 
 $homepage_enrichment_context = array(
-	'profile_ids'  => $homepage_profile_ids,
-	'program_ids'  => array( (int) $program_alpha_id, (int) $program_beta_id ),
+	'profile_ids'          => $homepage_profile_ids,
+	'program_ids'          => array( (int) $program_alpha_id, (int) $program_beta_id ),
+	'department_term_id'   => (int) $profile_department_id,
+	'profile_type_term_id' => (int) $profile_type_id,
 );
 
 foreach ( $homepage_titles as $site_type => $title ) {
@@ -160,6 +184,7 @@ $flexible_parent_id = e2e_upsert_post(
 		'post_content' => '<!-- wp:paragraph --><p>E2E parent page intro.</p><!-- /wp:paragraph -->',
 	)
 );
+update_field( 'program_parent', $flexible_parent_id, 'option' );
 
 $flexible_page_content = e2e_flexible_page_block_markup( $tablepress_id );
 
@@ -176,6 +201,18 @@ e2e_set_page_flexible_intro(
 	'E2E flexible page intro summary.',
 	$hero_attachment_id
 );
+
+$hidden_flexible_sibling_id = e2e_upsert_post(
+	'E2E Hidden Flexible Sibling',
+	'page',
+	array(
+		'post_parent'  => $flexible_parent_id,
+		'post_content' => '<!-- wp:paragraph --><p>E2E hidden flexible sibling.</p><!-- /wp:paragraph -->',
+	)
+);
+if ( function_exists( 'update_field' ) ) {
+	update_field( 'hide_from_side_nav', 1, $hidden_flexible_sibling_id );
+}
 
 $section_adjacency_content = e2e_section_adjacency_page_markup(
 	$core_map,

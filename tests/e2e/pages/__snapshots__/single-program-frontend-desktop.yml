@@ -40,6 +40,12 @@
         - link "Search":
           - /url: "#"
 - main:
+  - navigation "Breadcrumbs":
+    - list:
+      - listitem:
+        - link "E2E Flexible Parent":
+          - /url: http://127.0.0.1:8889/e2e-dept/e2e-flexible-parent/
+      - listitem: E2E Program Alpha
   - heading "E2E Program Alpha" [level=1]
   - text: E2E core program overview.
   - heading "Learning Areas" [level=2]
@@ -50,7 +56,7 @@
     - listitem: E2E learning list item two.
   - complementary:
     - term: Program Type
-    - definition: E2E Program Type
+    - definition: E2E Professional/Technical Degree
     - term: Degree
     - definition: E2E Degree
     - term: Duration
@@ -78,10 +84,17 @@
   - paragraph
   - heading "Program Highlights" [level=2]
   - text: E2E program highlights description.
-  - figure:
+  - figure "E2E checkerboard video caption.":
     - img "E2E hero fixture image"
+    - link "Play video Highlight 1":
+      - /url: "#bc-lightbox-modal"
+    - text: ""
   - heading "Highlight 1" [level=3]
   - paragraph: Velit laoreet id donec ultrices tincidunt arcu non sodales neque. Eu facilisis sed odio morbi quis commodo odio. Massa sed elementum.
+  - list:
+    - listitem:
+      - link "E2E Checkerboard Link":
+        - /url: https://example.com/e2e-checkerboard
   - figure:
     - img "E2E hero fixture image"
   - heading "Highlight 2" [level=3]
@@ -122,10 +135,12 @@
   - heading "Featured Experience" [level=2]
   - text: E2E testimonial section description.
   - img "E2E hero fixture image"
-  - blockquote: “This is a quote from a student, faculty, alumni, or visitor that demonstrates the quality of Bellevue College”
+  - blockquote: “E2E testimonial quote.”
   - separator
-  - paragraph: Student Name
+  - paragraph: E2E Testimonial Author
   - paragraph: E2E testimonial attribution line.
+  - link "E2E Testimonial CTA":
+    - /url: https://example.com/e2e-testimonial
   - heading "Programs in this Department" [level=2]
   - link "Explore our Department":
     - /url: http://127.0.0.1:8889/e2e-dept
@@ -137,8 +152,24 @@
       - link "E2E Beta":
         - /url: http://127.0.0.1:8889/e2e-dept/program/e2e-program-beta/
     - paragraph:
-      - strong: E2E Program Type
+      - strong: E2E Professional/Technical Degree
     - paragraph: E2E secondary core program overview.
+  - article:
+    - text: Pathways E2E BC Pathway
+    - heading "E2E Delta" [level=3]:
+      - link "E2E Delta":
+        - /url: http://127.0.0.1:8889/e2e-dept/program/e2e-program-delta/
+    - paragraph:
+      - strong: E2E Professional/Technical Degree
+    - paragraph: E2E quaternary core program overview.
+  - article:
+    - text: Pathways E2E BC Pathway
+    - heading "E2E Gamma" [level=3]:
+      - link "E2E Gamma":
+        - /url: http://127.0.0.1:8889/e2e-dept/program/e2e-program-gamma/
+    - paragraph:
+      - strong: E2E Professional/Technical Degree
+    - paragraph: E2E tertiary core program overview.
 - complementary:
   - heading "E2E Degree Support" [level=2]
   - paragraph: E2E degree sock supporting text.
@@ -147,6 +178,9 @@
   - paragraph:
     - link "Apply":
       - /url: https://example.com/apply
+  - paragraph:
+    - link "E2E Admissions Details":
+      - /url: https://example.com/e2e-admissions-details
   - img "E2E hero fixture image"
   - heading "E2E Admissions Contact" [level=3]
   - paragraph: E2E admissions contact description.

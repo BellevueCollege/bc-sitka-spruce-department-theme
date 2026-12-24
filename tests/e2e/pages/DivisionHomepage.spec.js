@@ -42,6 +42,9 @@ test.describe( 'Division homepage integration', () => {
 	test( 'shows hero and hides location sidebar when location is off', async ( { page } ) => {
 		const main = page.locator( 'main, .site-content, #content' ).first();
 		await expect( main.locator( '.hero img' ).first() ).toBeVisible();
+		await expect( main.getByText( 'E2E homepage intro text.' ) ).toBeVisible();
+		await expect( main.getByRole( 'link', { name: 'E2E Homepage Apply' } ) ).toBeVisible();
+		await expect( main.getByRole( 'link', { name: 'E2E Homepage Request Info' } ) ).toBeVisible();
 		await expect( page.locator( '.location-and-hours' ) ).toHaveCount( 0 );
 	} );
 
@@ -62,9 +65,14 @@ test.describe( 'Division homepage integration', () => {
 		await expect( stats ).toContainText( 'E2E Stat 1' );
 		await expect( stats ).toContainText( 'E2E Stat 4' );
 		await expect( main.getByRole( 'heading', { name: 'E2E Listing Item One' } ) ).toBeVisible();
+		await expect( main.getByRole( 'link', { name: 'E2E Listing Link' } ) ).toBeVisible();
+		await expect( main.getByRole( 'link', { name: 'E2E Listing Button' } ) ).toBeVisible();
 		await expect( main.getByRole( 'heading', { name: 'E2E Checkerboard One' } ) ).toBeVisible();
+		await expect( main.getByText( 'E2E checkerboard video caption.' ) ).toBeVisible();
+		await expect( main.getByRole( 'link', { name: 'E2E Checkerboard Link' } ) ).toBeVisible();
 		await expect( main.getByRole( 'link', { name: /Ada Lovelace/i } ).first() ).toBeVisible();
 		await expect( main.getByRole( 'heading', { name: 'Full-Time Faculty' } ) ).toBeVisible();
+		await expect( main.getByRole( 'link', { name: /Grace Hopper/i } ).first() ).toBeVisible();
 		await expect( main.getByText( 'No employees found!' ) ).toHaveCount( 0 );
 
 		if ( testInfo.project.name === 'desktop' ) {

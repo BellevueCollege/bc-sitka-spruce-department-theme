@@ -47,8 +47,20 @@ test.describe( 'Department homepage integration', () => {
 	test( 'shows hero image and location sidebar when enabled', async ( { page } ) => {
 		const main = page.locator( 'main, .site-content, #content' ).first();
 		await expect( main.locator( '.hero img' ).first() ).toBeVisible();
+		await expect( main.getByText( 'E2E homepage intro text.' ) ).toBeVisible();
+		await expect( main.getByRole( 'link', { name: 'E2E Homepage Apply' } ) ).toBeVisible();
+		await expect( main.getByRole( 'link', { name: 'E2E Homepage Request Info' } ) ).toBeVisible();
+		await expect( main.getByText( 'Located within:' ) ).toBeVisible();
+		await expect(
+			main.getByRole( 'link', { name: 'E2E Parent Division' } )
+		).toBeVisible();
 		await expect( page.locator( '.location-and-hours' ) ).toBeVisible();
 		await expect( page.locator( '.location-and-hours' ).getByText( /E2E Location/ ) ).toBeVisible();
+		await expect(
+			page.locator( '.location-and-hours' ).getByRole( 'link', {
+				name: 'Contact Information',
+			} )
+		).toBeVisible();
 	} );
 
 	test( 'no-hero sibling page omits hero image', async ( { page } ) => {
@@ -65,8 +77,15 @@ test.describe( 'Department homepage integration', () => {
 		await expect( stats.locator( '.fa-graduation-cap' ) ).toBeVisible();
 		await expect( stats.locator( '.diff--hero__photo img' ) ).toBeVisible();
 		await expect( main.getByRole( 'heading', { name: 'E2E Listing Item One' } ) ).toBeVisible();
+		await expect( main.getByRole( 'link', { name: 'E2E Listing Link' } ) ).toBeVisible();
+		await expect( main.getByRole( 'link', { name: 'E2E Listing Button' } ) ).toBeVisible();
+		await expect( main.getByRole( 'link', { name: 'E2E Announcement Button' } ) ).toBeVisible();
+		await expect( main.locator( '.announcement img' ).first() ).toBeVisible();
 		await expect( main.getByText( 'E2E department accordion panel one.' ) ).toBeVisible();
 		await expect( main.getByRole( 'heading', { name: 'E2E Checkerboard One' } ) ).toBeVisible();
+		await expect( main.getByText( 'E2E checkerboard video caption.' ) ).toBeVisible();
+		await expect( main.getByRole( 'link', { name: 'E2E Checkerboard Link' } ) ).toBeVisible();
+		await expect( main.getByRole( 'link', { name: 'Play video E2E Checkerboard One' } ) ).toBeVisible();
 		await expect( main.getByRole( 'link', { name: /Ada Lovelace/i } ).first() ).toBeVisible();
 		await expect( main.getByRole( 'link', { name: /Grace Hopper/i } ).first() ).toBeVisible();
 		await expect( main.getByText( 'No employees found!' ) ).toHaveCount( 0 );
@@ -77,6 +96,9 @@ test.describe( 'Department homepage integration', () => {
 		await expect( gallery.locator( 'a.image-overlay[data-fancybox]' ) ).toHaveCount( 1 );
 		await expect( gallery.getByRole( 'heading', { name: 'E2E Gallery Video Slide' } ) ).toBeAttached();
 		await expect( gallery.getByText( 'E2E gallery caption slide description.' ) ).toBeAttached();
+		await expect(
+			gallery.getByRole( 'button', { name: 'Go to the previous slide.' } )
+		).toBeDisabled();
 		await gallery.locator( '.slider-navigation__next' ).click();
 		await expect( gallery.getByRole( 'heading', { name: 'E2E Gallery Video Slide' } ) ).toBeVisible();
 

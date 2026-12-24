@@ -44,9 +44,14 @@ test.describe( 'Support homepage integration', () => {
 	test( 'shows hero, location sidebar, and testimonial image', async ( { page } ) => {
 		const main = page.locator( 'main, .site-content, #content' ).first();
 		await expect( main.locator( '.hero img' ).first() ).toBeVisible();
+		await expect( main.getByText( 'E2E homepage intro text.' ) ).toBeVisible();
+		await expect( main.getByRole( 'link', { name: 'E2E Homepage Apply' } ) ).toBeVisible();
+		await expect( main.getByRole( 'link', { name: 'E2E Homepage Request Info' } ) ).toBeVisible();
 		await expect( page.locator( '.location-and-hours' ) ).toBeVisible();
 		await expect( page.locator( '.testimonial-section img' ).first() ).toBeVisible();
 		await expect( page.getByText( 'E2E Testimonial Author' ) ).toBeVisible();
+		await expect( page.getByText( 'E2E testimonial quote.' ) ).toBeVisible();
+		await expect( page.getByRole( 'link', { name: 'E2E Testimonial CTA' } ) ).toBeVisible();
 	} );
 
 	test( 'no-hero sibling page omits hero image', async ( { page } ) => {
@@ -57,10 +62,17 @@ test.describe( 'Support homepage integration', () => {
 	test( 'renders seeded dynamic block content', async ( { page }, testInfo ) => {
 		const main = page.locator( 'main, .site-content, #content' ).first();
 		await expect( main.getByRole( 'heading', { name: 'E2E Listing Item One' } ) ).toBeVisible();
+		await expect( main.getByRole( 'link', { name: 'E2E Listing Link' } ) ).toBeVisible();
+		await expect( main.getByRole( 'link', { name: 'E2E Listing Button' } ) ).toBeVisible();
 		await expect( main.getByText( 'E2E support resources FAQ panel one.' ) ).toBeVisible();
 		await expect( main.getByRole( 'heading', { name: 'E2E Checkerboard One' } ) ).toBeVisible();
+		await expect( main.getByText( 'E2E checkerboard video caption.' ) ).toBeVisible();
+		await expect( main.getByRole( 'link', { name: 'E2E Checkerboard Link' } ) ).toBeVisible();
 		await expect( main.getByRole( 'link', { name: /Ada Lovelace/i } ).first() ).toBeVisible();
 		await expect( main.getByText( 'No employees found!' ) ).toHaveCount( 0 );
+		await expect( main.getByText( 'E2E organization summary for department feature.' ) ).toBeVisible();
+		await expect( main.getByRole( 'link', { name: 'E2E Core Organization' } ) ).toBeVisible();
+		await expect( main.getByText( 'E2E student service' ) ).toBeVisible();
 
 		if ( testInfo.project.name === 'desktop' ) {
 			await expect( main.getByRole( 'heading', { name: 'E2E Support Tab' } ) ).toBeVisible();

@@ -37,8 +37,8 @@ function e2e_seed_profile_demographics( int $post_id, array $overrides = array()
 		'email'              => 'e2e.profile@example.com',
 		'phone_number'       => '425-564-0001',
 		'languages_spoken'   => 'English, French',
-		'office_location'    => 'E2E Office Building, Room 101',
-		'office_hours'       => 'Monday–Friday, 9:00 a.m.–5:00 p.m.',
+		'office_location'    => e2e_wysiwyg_plain_text( 'E2E Office Building, Room 101' ),
+		'office_hours'       => e2e_wysiwyg_plain_text( 'Monday–Friday, 9:00 a.m.–5:00 p.m.' ),
 		'gender_pronouns'    => 'she/her',
 		// single-profile.php reads get_field( 'dept-office' ); ACF name is also seeded below.
 		'dept-office'        => array(),
@@ -301,10 +301,24 @@ function e2e_upsert_listing_profile(
 	e2e_seed_profile_demographics(
 		$post_id,
 		array(
-			'email'           => 'ada.lovelace@example.com',
-			'gender_pronouns' => 'she/her',
-			'dept-office'     => array( $department_id ),
-			'dept_office'     => array( $department_id ),
+			'email'              => 'ada.lovelace@example.com',
+			'gender_pronouns'    => 'she/her',
+			'dept-office'        => array( $department_id ),
+			'dept_office'        => array( $department_id ),
+			'scheduling_section' => array(
+				array(
+					'scheduling_section_title'       => 'Schedule an Appointment',
+					'scheduling_section_description' => 'E2E scheduling section description.',
+					'schedule_appointment_link'      => array(
+						'title' => 'Book E2E Appointment',
+						'url'   => 'https://example.com/e2e-appointment',
+					),
+					'sched_appt_link'                => array(
+						'title' => 'Book E2E Second Appointment',
+						'url'   => 'https://example.com/e2e-second-appointment',
+					),
+				),
+			),
 		)
 	);
 

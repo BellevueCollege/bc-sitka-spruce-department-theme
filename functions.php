@@ -994,18 +994,25 @@ add_filter( 'block_type_metadata', function ( $metadata ) {
 }, 10, 1 );
 
 /**
- * Disable Search Functionality on the Front End
+ * Block frontend WordPress search, including `?s=` on the posts page.
+ *
+ * WordPress sets is_search() only for archive-style queries. The blog index
+ * permalink is parsed as a page, so `?s=` would otherwise keep rendering the blog.
  */
-add_action('parse_query', function( $query, $error = true ) {
-	if ( is_search() && ! is_admin() ) {
-		$query->is_search = false;
-		$query->query_vars['s'] = false;
-		$query->query['s'] = false;
-
-		// to error
-
-		if ( $error == true ) $query->is_404 = true;
+add_action( 'parse_query', function ( $query ) {
+	if ( is_admin() || ! $query->is_main_query() ) {
+		return;
 	}
+
+	$search_query = $query->get( 's' );
+	if ( ! is_string( $search_query ) || '' === $search_query ) {
+		return;
+	}
+
+	$query->is_search       = false;
+	$query->query_vars['s'] = false;
+	$query->query['s']      = false;
+	$query->is_404          = true;
 } );
 
 add_filter( 'get_search_form', '__return_null' );

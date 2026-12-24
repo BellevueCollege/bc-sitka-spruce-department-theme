@@ -13,7 +13,7 @@ require_once __DIR__ . '/e2e-query-helpers.php';
 require_once __DIR__ . '/e2e-seed-shared.php';
 
 /**
- * @param string $variant default|notice|sock|emailFooter.
+ * @param string $variant default|notice|sock|emailFooter|ga.
  */
 function e2e_apply_chrome_variant( string $variant ): void {
 	if ( ! function_exists( 'update_field' ) ) {
@@ -26,6 +26,7 @@ function e2e_apply_chrome_variant( string $variant ): void {
 	update_field( 'footer_contact_method', 'phone', 'option' );
 	update_field( 'phone', '425-564-1000', 'option' );
 	update_field( 'footer_email', '', 'option' );
+	update_field( 'ga_id', '', 'option' );
 	// Sock is opt-in. Clear it so a previous sock variant cannot leak into later specs.
 	update_field(
 		'standard_sock',
@@ -37,7 +38,7 @@ function e2e_apply_chrome_variant( string $variant ): void {
 
 	if ( $variant === 'notice' ) {
 		update_field( 'display_notice', 1, 'option' );
-		update_field( 'sitewide_notice_text', 'E2E sitewide notice message.', 'option' );
+		update_field( 'sitewide_notice_text', e2e_wysiwyg_plain_text( 'E2E sitewide notice message.' ), 'option' );
 	}
 
 	if ( $variant === 'sock' ) {
@@ -48,6 +49,15 @@ function e2e_apply_chrome_variant( string $variant ): void {
 					array(
 						'headline'        => 'E2E Sock CTA',
 						'additional_text' => 'E2E sock supporting text.',
+						'buttons'         => array(
+							array(
+								'button' => array(
+									'title'  => 'E2E Sock Button',
+									'url'    => 'https://example.com/e2e-sock-button',
+									'target' => '',
+								),
+							),
+						),
 					),
 				),
 			),
@@ -62,6 +72,10 @@ function e2e_apply_chrome_variant( string $variant ): void {
 		update_field( 'footer_contact_method', 'email', 'option' );
 		update_field( 'footer_email', 'e2e-footer@example.com', 'option' );
 		update_field( 'phone', '', 'option' );
+	}
+
+	if ( $variant === 'ga' ) {
+		update_field( 'ga_id', 'G-E2ESITKA', 'option' );
 	}
 }
 

@@ -97,6 +97,18 @@ test.describe( 'Blog templates integration', () => {
 		await expect( page.getByRole( 'heading', { name: samplePostTitle } ) ).toBeVisible();
 	} );
 
+	test( 'featured post shows caption, author override, and contact', async ( { page } ) => {
+		await visitIntegrationPage( page, blogIndexUrl );
+		await page.locator( '#sitka-pagination-post-listing' ).getByRole( 'link', { name: '2' } ).click();
+		await page.getByRole( 'link', { name: postsSeed.featuredPostTitle } ).first().click();
+
+		await expect( page.getByText( 'E2E featured post caption.' ) ).toBeVisible();
+		await expect( page.getByText( 'E2E Author Override' ) ).toBeVisible();
+		await expect( page.getByRole( 'heading', { name: 'Ada Lovelace' } ) ).toBeVisible();
+		await expect( page.getByRole( 'link', { name: 'ada.lovelace@example.com' } ) ).toBeVisible();
+		await expect( page.getByRole( 'link', { name: '425-564-0001' } ) ).toBeVisible();
+	} );
+
 	test( 'frontend aria snapshot @aria', async ( { page }, testInfo ) => {
 		skipDuplicateBlockViewport( testInfo );
 		await visitIntegrationPage( page, blogIndexUrl );

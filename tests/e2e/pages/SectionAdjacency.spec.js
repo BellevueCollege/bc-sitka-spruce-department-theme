@@ -117,6 +117,12 @@ test.describe( 'Section adjacency integration', () => {
 		await expect( suppressedArch ).toBeHidden();
 	} );
 
+	test( 'degrees sections list Alpha and Beta', async ( { page } ) => {
+		const degreesSection = page.locator( '#e2e-adj-scenario-white-to-brutus' );
+		await expect( degreesSection.getByRole( 'link', { name: 'E2E Alpha' } ) ).toBeVisible();
+		await expect( degreesSection.getByRole( 'link', { name: 'E2E Beta' } ) ).toBeVisible();
+	} );
+
 	test( 'announcement adjacency keeps degrees, banner, and listing structure', async ( {
 		page,
 	} ) => {

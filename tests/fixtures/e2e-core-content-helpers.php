@@ -196,22 +196,18 @@ function e2e_set_block_attribute(
  * @return string
  */
 function e2e_wire_degrees_block_programs( string $content, array $program_ids ): string {
-	foreach ( $program_ids as $program_id ) {
-		$program_id = (int) $program_id;
-		if ( $program_id <= 0 ) {
-			continue;
-		}
-
-		$encoded_ids = wp_json_encode( array( $program_id ) );
-		$content     = preg_replace(
-			'/"field_671a706dffac6":""/',
-			'"field_671a706dffac6":' . $encoded_ids,
-			$content,
-			1
-		) ?? $content;
+	$program_ids = array_values( array_filter( array_map( 'intval', $program_ids ) ) );
+	if ( $program_ids === array() ) {
+		return $content;
 	}
 
-	return $content;
+	$encoded_ids = wp_json_encode( $program_ids );
+
+	return preg_replace(
+		'/"field_671a706dffac6":""/',
+		'"field_671a706dffac6":' . $encoded_ids,
+		$content
+	) ?? $content;
 }
 
 /**

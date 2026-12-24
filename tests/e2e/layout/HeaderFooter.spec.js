@@ -91,6 +91,28 @@ test.describe( 'Header and Footer', () => {
 			).toBeVisible();
 		} );
 
+		test( 'opens college search from the header toggle', async ( { page } ) => {
+			await page.locator( '#site-header--search-toggle-btn' ).click();
+			const searchField = page.locator( '#college-search-field' );
+			await expect( searchField ).toBeVisible();
+			const searchForm = page.locator( 'form.site-search-form' ).filter( {
+				has: searchField,
+			} );
+			await expect( searchForm ).toHaveAttribute( 'action', '/search-results/' );
+			await expect( searchField ).toHaveAttribute( 'name', 'txtQuery' );
+		} );
+
+		test( 'shows college search in the collapsed header menu @viewport', async ( {
+			page,
+		}, testInfo ) => {
+			test.skip(
+				testInfo.project.name === 'desktop',
+				'Mobile college search is hidden at the desktop breakpoint.'
+			);
+			await openHeaderMenuIfCollapsed( page );
+			await expect( page.locator( '#college-search-field-mobile' ) ).toBeVisible();
+		} );
+
 		test( 'header snapshot — default state @visual', async ( { page } ) => {
 			const header = page.locator( '#header-wrapper' );
 			await expect( header ).toBeVisible();
@@ -213,6 +235,9 @@ test.describe( 'Header and Footer', () => {
 			const chrome = seedChromeVariant( 'sock' );
 			await page.goto( normalizeE2eUrlForPlaywright( chrome.pageUrl ) );
 			await expect( page.getByText( 'E2E Sock CTA' ) ).toBeVisible();
+			await expect(
+				page.getByRole( 'link', { name: 'E2E Sock Button' } )
+			).toBeVisible();
 			await expect( page.getByText( '123 Test Street' ) ).toBeVisible();
 		} );
 
@@ -226,6 +251,15 @@ test.describe( 'Header and Footer', () => {
 				'sock-standard.png',
 				SCREENSHOT_OPTIONS
 			);
+		} );
+
+		test( 'loads the GA gtag script when ga_id is set', async ( { page } ) => {
+			await page.route( /googletagmanager\.com/, ( route ) => route.abort() );
+			const chrome = seedChromeVariant( 'ga' );
+			await page.goto( normalizeE2eUrlForPlaywright( chrome.pageUrl ) );
+			await expect(
+				page.locator( 'script[src*="googletagmanager.com/gtag/js"]' )
+			).toHaveAttribute( 'src', /G-E2ESITKA/ );
 		} );
 	} );
 

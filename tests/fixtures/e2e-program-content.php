@@ -46,12 +46,14 @@ function e2e_program_wire_checkerboard_section( string $content, int $attachment
 		$content
 	);
 
-	return preg_replace(
+	$content = preg_replace(
 		'/"field_62ff9d4b85359_field_62ff804b719f6":""/',
 		'"field_62ff9d4b85359_field_62ff804b719f6":' . $attachment_id,
 		$content,
 		2
 	) ?? $content;
+
+	return e2e_wire_first_checkerboard_video_row( $content );
 }
 
 /**

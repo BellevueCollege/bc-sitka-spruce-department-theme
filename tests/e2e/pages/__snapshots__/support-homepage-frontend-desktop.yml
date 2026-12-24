@@ -42,20 +42,34 @@
 - main:
   - img "E2E hero fixture image"
   - heading "Student Support Homepage" [level=1]
-  - paragraph: Mission statement/service provision overview for this department. Curabitur fringilla sapien a mauris cursus efficitur. Quisque vel neque vitae tortor congue malesuada. Duis faucibus molestie lacus id gravida. Nunc sed lacus molestie, vel laoreet risus malesuada doler ipsum lorem sed nullam.
-  - text: Optional Button Optional Button
+  - paragraph:
+    - text: "Located within:"
+    - link "E2E Parent Division":
+      - /url: https://example.com/e2e-parent-division
+  - paragraph: E2E homepage intro text.
+  - link "E2E Homepage Apply":
+    - /url: https://example.com/e2e-homepage-apply
+  - link "E2E Homepage Request Info":
+    - /url: https://example.com/e2e-homepage-request-info
   - complementary:
     - img "E2E hero fixture image"
     - heading "Location" [level=2]
     - paragraph: /E2E Location \d+ Test Street/
     - heading "Hours" [level=2]
     - paragraph: "/Monday–Friday: 9 a[\\d,.]+[bkmBKM]+\\.–5 p[\\d,.]+[bkmBKM]+\\./"
+    - link "Contact Information":
+      - /url: https://example.com/e2e-contact
   - article:
     - heading "Announcement Banner" [level=2]
     - paragraph: Maecenas mattis pretium imperdiet. Morbi id lobortis mauris, vitae volutpat dui. Nullam vehicula metus in massa.
   - heading "Our Services" [level=2]
   - heading "E2E Listing Item One" [level=3]
   - paragraph: E2E listing body copy for E2E Listing Item One.
+  - paragraph:
+    - link "E2E Listing Link":
+      - /url: https://example.com/e2e-listing-link
+  - link "E2E Listing Button":
+    - /url: https://example.com/e2e-listing-button
   - paragraph
   - img "E2E hero fixture image"
   - heading "E2E Listing Item Two" [level=3]
@@ -92,16 +106,24 @@
   - heading "Featured Experience" [level=2]
   - text: E2E testimonial section description.
   - img "E2E hero fixture image"
-  - blockquote: “This is a quote from a student, faculty, alumni, or visitor that demonstrates the quality of Bellevue lorem ipsum dolor sie amet consectet etur adip iscing elit.”
+  - blockquote: “E2E testimonial quote.”
   - separator
   - paragraph: E2E Testimonial Author
   - paragraph: E2E testimonial attribution line.
+  - link "E2E Testimonial CTA":
+    - /url: https://example.com/e2e-testimonial
   - heading "Checkerboards Headline" [level=2]
   - text: E2E checkerboard section supporting copy.
-  - figure "E2E checkerboard row body copy.":
+  - figure "E2E checkerboard video caption.":
     - img "E2E hero fixture image"
+    - link "Play video E2E Checkerboard One":
+      - /url: "#bc-lightbox-modal"
     - text: ""
   - heading "E2E Checkerboard One" [level=3]
+  - list:
+    - listitem:
+      - link "E2E Checkerboard Link":
+        - /url: https://example.com/e2e-checkerboard
   - figure "E2E checkerboard row body copy.":
     - img "E2E hero fixture image"
     - text: ""
@@ -171,6 +193,8 @@
   - img "E2E hero fixture image"
   - heading "Hours" [level=2]
   - paragraph: "/Monday–Friday: 9 a[\\d,.]+[bkmBKM]+\\.–5 p[\\d,.]+[bkmBKM]+\\./"
+  - link "Contact Information":
+    - /url: https://example.com/e2e-contact
   - heading "For questions about this site, contact our site manager" [level=2]
   - paragraph:
     - strong: E2E Manager

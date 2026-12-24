@@ -30,6 +30,9 @@ test.describe( 'Application guide integration', () => {
 		await expect( page.getByRole( 'heading', { name: 'More Info' } ) ).toBeVisible();
 		await expect( page.getByRole( 'heading', { name: 'Support Available' } ) ).toBeVisible();
 		await expect( page.getByRole( 'heading', { name: 'Department Feature' } ) ).toBeVisible();
+		await expect( page.getByText( 'E2E organization summary for department feature.' ) ).toBeVisible();
+		await expect( page.getByRole( 'link', { name: 'E2E Core Organization' } ) ).toBeVisible();
+		await expect( page.getByText( 'E2E student service' ) ).toBeVisible();
 	} );
 
 	test( 'shows application steps as tabs on desktop', async ( { page }, testInfo ) => {
@@ -49,6 +52,11 @@ test.describe( 'Application guide integration', () => {
 		await expect( page.getByText( 'E2E application step one body copy.' ) ).toBeVisible();
 		await expect( page.getByText( 'E2E application step two body without callout.' ) ).toBeVisible();
 		await expect( page.getByRole( 'heading', { name: 'E2E Step Callout' } ) ).toBeVisible();
+		await expect( page.getByRole( 'link', { name: 'E2E Step Callout Link' } ) ).toBeVisible();
+		await expect( page.getByRole( 'link', { name: 'E2E Step Callout Button' } ) ).toBeVisible();
+		await expect( page.getByRole( 'heading', { name: 'Optional Callout' } ) ).toHaveCount( 1 );
+		await expect( page.getByRole( 'link', { name: 'E2E Guidelines Callout Link' } ) ).toBeVisible();
+		await expect( page.getByRole( 'link', { name: 'E2E Guidelines Callout Button' } ) ).toBeVisible();
 	} );
 
 	test( 'shows second student type steps when selected', async ( { page }, testInfo ) => {
@@ -67,6 +75,8 @@ test.describe( 'Application guide integration', () => {
 		await expect( page.getByText( 'E2E FAQ panel one body (open by default).' ) ).toBeVisible();
 		await expect( page.getByRole( 'button', { name: 'E2E FAQ Two' } ) ).toBeVisible();
 		await expect( page.getByRole( 'heading', { name: 'E2E Accordion Callout' } ) ).toBeVisible();
+		await expect( page.getByRole( 'link', { name: 'E2E Accordion Callout Link' } ) ).toBeVisible();
+		await expect( page.getByRole( 'link', { name: 'E2E Accordion Callout Button' } ) ).toBeVisible();
 	} );
 
 	test( 'shows populated additional resource cards', async ( { page } ) => {
